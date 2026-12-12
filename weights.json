@@ -1,0 +1,22 @@
+{
+ "DEFECT": {
+  "sha": "f51545673c578e0d2970a3cf1fd5cb47fd894bc4bbbdcfe962c2b472828ac44e",
+  "url": "https://github.com/hmty-CHEN/AlphaDefect-Public/releases/download/weights-v1/student_e_v165018.pt"
+ },
+ "REGENT": {
+  "sha": "744256ed7049691f0e25c61d58f892d244cecc92ad34ec864c81dd21776c478d",
+  "url": "https://github.com/hmty-CHEN/AlphaDefect-Public/releases/download/weights-v2/regent_student_e8.pt"
+ },
+ "SILENT": {
+  "sha": "800b8cc293d834661c890deb72fc7940ed85766e767e58a84cdd5495b6d85d82",
+  "url": "https://github.com/hmty-CHEN/AlphaDefect-Public/releases/download/weights-v4/silent_ema_v26428.pt"
+ },
+ "IRONCLAD": {
+  "sha": "78ba58312335b1a49823fdaf6aa263ee46f9dae46b5d4753bc609eb671588f20",
+  "url": "https://github.com/hmty-CHEN/AlphaDefect-Public/releases/download/weights-v6/ironclad_ema_v24782.pt"
+ },
+ "NECROBINDER": {
+  "sha": "587be7c75b4b19ecc2c8694894e12dc122d5db0da0a0738f94a07749a9d8d674",
+  "url": "https://github.com/hmty-CHEN/AlphaDefect-Public/releases/download/weights-v6/necrobinder_raw_v25875.pt"
+ }
+}

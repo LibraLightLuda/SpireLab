@@ -1,0 +1,12 @@
+{
+  "id": "SpireLab",
+  "name": "SpireLab | 전략 도우미",
+  "author": "SpireLab",
+  "description": "로컬 AI 분석용 싱글 플레이 관측 모드. 단독 사용 시 일반 세이브를 사용합니다. 플레이와 삭제가 원본에 반영됩니다.",
+  "version": "0.3.0",
+  "has_pck": false,
+  "has_dll": true,
+  "dependencies": [],
+  "affects_gameplay": false,
+  "min_game_version": "0.111.1"
+}
