@@ -35,6 +35,8 @@
 !/mod/
 /mod/*
 !/mod/Bridge.cs
+!/mod/AdvicePanel.cs
+!/mod/AnalysisHost.cs
 !/mod/SaveRouting.cs
 !/mod/SpireLab.csproj
 !/mod/SpireLab.json

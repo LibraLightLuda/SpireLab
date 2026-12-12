@@ -62,7 +62,7 @@ if(!(Test-Path package/SpireLab/SpireLab.dll)){throw 'Run Setup.cmd first.'}
 if((Test-Path $dst) -and !(Test-Path "$dst/.lab-install")){throw "Existing mod folder $dst"}
 if(Get-Process SlayTheSpire2 -ErrorAction SilentlyContinue){throw 'Close game before installing.'}
 New-Item -ItemType Directory -Force -Path $dst|Out-Null
-Set-Content -Path "$dst/.lab-install" -Value 'SpireLab local'
+Set-Content -LiteralPath "$dst/.lab-install" -Value $PSScriptRoot -Encoding UTF8
 Copy-Item -Path package/SpireLab/* -Destination $dst -Force
 Copy-Item -Path vendor/alpha/game-v0.111.0/engine/catalog/vocab.txt,vendor/alpha/LICENSE,vendor/alpha/NOTICE.md -Destination $dst -Force
 Write-Host "Installed $dst"

@@ -55,5 +55,5 @@ def setup(test,cpu):
   print('Clean installation passed');return
  print('5/5   로컬 모드 설치',flush=True)
  execute('powershell.exe','-NoProfile','-ExecutionPolicy','Bypass','-File','install.ps1','-Game',g)
- subprocess.Popen([str(exe.with_name('pythonw.exe')),'studio.py'])
+ print('설치 완료. Steam에서 게임을 열고 SpireLab 모드를 켠 뒤 재시작하세요.',flush=True)
 if __name__=='__main__':setup('--test' in sys.argv,'--cpu' in sys.argv)

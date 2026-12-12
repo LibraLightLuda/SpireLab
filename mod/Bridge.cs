@@ -17,6 +17,7 @@ using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Rewards;
+using MegaCrit.Sts2.Core.Map;
 using System.Reflection;
 using System.Collections;
 using System.Text.Json;
@@ -31,9 +32,14 @@ public static class SpireLabBridge {
  static long seq;
  static string? error;
  static Control? hud;
+ static AdvicePanel? panel;
+ static AnalysisHost? analyzer;
+ static bool hidden, f8Down;
+ static string? notice;
  static Decision? shown;
 
  static int[] indices=Array.Empty<int>();
+ static int mapChoice=-1;
  static long expires;
  static string session=Guid.NewGuid().ToString("N");
  static void Attach(){
@@ -41,6 +47,7 @@ public static class SpireLabBridge {
   ((SceneTree)Engine.GetMainLoop()).Root.AddChild(layer);
   hud=new Control{MouseFilter=Control.MouseFilterEnum.Ignore};
   layer.AddChild(hud);hud.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+  panel=new AdvicePanel(hud,dir);
   hud.Draw+=Draw;
  }
  static IEnumerable<T> Find<T>(Node root) where T:Node{
@@ -68,7 +75,15 @@ public static class SpireLabBridge {
  }
  static void Draw(){
   try{
-   if(shown==null||expires<DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())return;
+   if(hud==null||hidden){panel?.Hide();return;}
+   if(notice!=null){panel?.Draw(SaveRouting.Storage,notice);return;}
+   if(shown==null||expires<DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()){panel?.Hide();return;}
+   panel?.Draw(SaveRouting.Storage);
+   if(mapChoice>=0 && mapChoice<shown.Choices.Count && shown.Choices[mapChoice].A is MapPoint destination
+      && NMapScreen.Instance is { IsOpen:true } map
+      && Field(map,"_mapPointDictionary") is Dictionary<MapCoord,NMapPoint> nodes
+      && nodes.TryGetValue(destination.coord,out var point) && map.IsNodeOnScreen(point))
+    Outline(point,"★",new Color("72ffd1"));
    int order=0;
    foreach(int n in indices.Take(5)){
     if(n<0||n>=shown.Choices.Count)break;
@@ -79,14 +94,22 @@ public static class SpireLabBridge {
   }catch(Exception ex){error=ex.Message;}
  }
  static void ReadAdvice(Decision d){
-  shown=d;indices=Array.Empty<int>();
+  shown=null;indices=Array.Empty<int>();
+  notice="AI 분석 중";
   try{
    var reply=Path.Combine(dir,"advice.json");
    if(!File.Exists(reply))return;
    using var doc=JsonDocument.Parse(File.ReadAllBytes(reply));var a=doc.RootElement;
    if(a.GetProperty("session").GetString()!=session||a.GetProperty("seq").GetInt64()!=seq)return;
    expires=a.GetProperty("expires").GetInt64();
+   if(expires<=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())return;
+   if(a.TryGetProperty("notice",out var status)){notice=status.GetString();return;}
    indices=a.GetProperty("order").EnumerateArray().Take(5).Select(i=>i.GetInt32()).ToArray();
+   mapChoice=a.TryGetProperty("mapChoice",out var move)?move.GetInt32():-1;
+   if(indices.Length==0||indices.Any(n=>n<0||n>=d.Choices.Count))return;
+   panel?.Read(a,indices.Length);
+   notice=null;
+   shown=d;
   }catch{}finally{hud?.QueueRedraw();}
  }
  static bool Publish(string name,byte[] bytes){
@@ -96,8 +119,8 @@ public static class SpireLabBridge {
   }catch(IOException){return false;}catch(UnauthorizedAccessException){return false;}
  }
  static void Report(string status,string character=""){
-   if(status!="ok"){shown=null;hud?.QueueRedraw();}
-   Publish("current.json",JsonSerializer.SerializeToUtf8Bytes(new {status,character,seq,session,storage=SaveRouting.Storage,hash=frameHash,game="v0.111.1",at=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),encodeMs}));
+   if(status!="ok"){shown=null;notice=null;hud?.QueueRedraw();}
+   Publish("current.json",JsonSerializer.SerializeToUtf8Bytes(new {status,character,seq,session,hidden,storage=SaveRouting.Storage,hash=frameHash,game="v0.111.1",at=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),encodeMs}));
  }
  static double encodeMs;
  static string frameHash="";
@@ -112,6 +135,7 @@ public static class SpireLabBridge {
    if(!File.Exists(file))file=Path.Combine(Path.GetDirectoryName(System.Environment.ProcessPath!)!,"data_sts2_windows_x86_64","sts2.dll");
    if(!Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(file))).Equals("3FB1FA1BF0249087B706A5D0F062A60579E2F5B08DF4EE477DDD6F2607F654D5"))throw new Exception("game mismatch");
    SaveRouting.Install();
+   analyzer=new AnalysisHost(path,session);
    Observation.Privileged=false; Observation.FutureContent=false;
    ((SceneTree)Engine.GetMainLoop()).ProcessFrame+=Tick;
    Callable.From(Attach).CallDeferred();Report("모드 준비 완료");
@@ -141,13 +165,31 @@ public static class SpireLabBridge {
   }
   if(top is NRewardsScreen rw && Field(rw,"_rewardsSet") is RewardsSet set){
    var d=new Decision(DecisionKind.Rewards);
+   bool fullOffer=false;
    foreach(var reward in set.Rewards){
     if(reward.SuccessfullySelected)continue;
-    if(reward is PotionReward && !s.Players[0].HasOpenPotionSlots)continue;
+    if(reward is PotionReward { Potion:not null } potion && !s.Players[0].HasOpenPotionSlots){
+     d.Shown.Add((potion,Zone.Offer,0));
+     fullOffer=true;
+     continue;
+    }
     d.Add(ActionKind.TakeReward,reward.GetType().Name,NoInput,reward);
    }
-   if(!set.DisallowSkipping && d.Choices.Count>0)d.Add(ActionKind.Leave,"계속",NoInput);
+   if(!set.DisallowSkipping || d.Choices.Count==0)d.Add(ActionKind.Leave,"계속",NoInput);
+   RunSession.AddPotionActions(d);
+   if(fullOffer)RunSession.AddPotionDiscards(d);
    return d;
+  }
+  if(top is NDeckUpgradeSelectScreen forge){
+   var selected=Items(forge,"_selectedCards").OfType<CardModel>().ToHashSet();
+   var d=new Decision(DecisionKind.CardSelect){Selected=selected.Count};
+   if(Field(forge,"_prefs") is {} prefs && Field(prefs,"MaxSelect") is int max && selected.Count>=max)
+    return null;
+   foreach(var card in Items(forge,"_cards").OfType<CardModel>().Distinct()){
+    if(!selected.Contains(card) && Observation.UpgradedCopy(card) is {} preview)
+     d.Add(ActionKind.SelectCard,card.Id.Entry,NoInput,card,preview);
+   }
+   if(d.Choices.Count>0)return d;
   }
   if(top is NCrystalSphereScreen crystal && Field(crystal,"_entity") is CrystalSphereMinigame grid && grid.DivinationCount>0){
    typeof(FakeScreens).GetProperty("CrystalSphere")!.SetValue(null,grid);
@@ -200,14 +242,20 @@ public static class SpireLabBridge {
   return null;
  }
  static void Tick(){
-  if(Time.GetTicksMsec()<next)return;
-  if(File.Exists(Path.Combine(dir,"hide"))){shown=null;hud?.QueueRedraw();next=Time.GetTicksMsec()+250;return;}
-  next=Time.GetTicksMsec()+350;
-  if(DateTime.UtcNow-File.GetLastWriteTimeUtc(Path.Combine(dir,"watch"))>TimeSpan.FromSeconds(5)){
-   if(shown!=null){shown=null;hud?.QueueRedraw();}
-   return;
+  bool pressed=Input.IsPhysicalKeyPressed(Key.F8);
+  if(pressed&&!f8Down){
+   hidden=!hidden;
+   next=0;
+   shown=null;notice=null;hud?.QueueRedraw();
   }
+  f8Down=pressed;
+  if(Time.GetTicksMsec()<next)return;
+  next=Time.GetTicksMsec()+350;
   try{
+   if(hidden){Report("오버레이 숨김");return;}
+   if(analyzer?.EnsureRunning() is string issue){
+    Report(issue);notice=issue;return;
+   }
    var start=Time.GetTicksUsec();
    var state=RunManager.Instance?.DebugOnlyGetState();
    if(state==null||state.Players.Count!=1||state.IsGameOver){Report("싱글 플레이 대기");return;}

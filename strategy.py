@@ -78,3 +78,149 @@ def sequence(o,first):
   if not beam:break
  return best[1] or [int(first)],text
 
+
+def finishing_line(o, probabilities):
+ """Shortest visible direct-damage line. Never spend a potion to shorten a card line."""
+ if o.decision != 1:
+  return []
+ foes = {i:float(f[0]+f[2]) for i,((kind,_,zone,*_),f) in enumerate(zip(o.tok_ints,o.tok_feats))
+         if kind == 2 and zone == 2 and f[3]}
+ if not foes or any(not o.tok_feats[i,4] for i in foes):
+  return []
+ db = catalog()
+ for kind,key,zone,*_ in o.tok_ints:
+  if kind==3 and zone==2:
+   hooks=db.get(key,{}).get('signature',[])
+   if 'hook:ShouldStopCombatFromEnding' in hooks or 'hook:ShouldDie' in hooks:
+    return []
+ attacks = [i for i,(kind,*_) in enumerate(o.cand_ints) if kind == 2]
+ attacks.sort(key=lambda i:-float(probabilities[i]))
+ for i in attacks:
+  if o.cand_feats[i,7] >= len(foes):
+   return [i]
+ # Each preview is for the current state. Avoid chaining effects with damage caps,
+ # random hits, discards, variable costs or a changing attack multiplier.
+ unsafe = ('INTANGIBLE','BUFFER','THORNS','CURL_UP','FLIGHT','HARDENED','INVINCIBLE',
+           'PLATED_ARMOR','SLOW','PEN_NIB','DOUBLE_DAMAGE','VIGOR','DUPLICATION','ART_OF_WAR_POWER')
+ for kind,key,*_ in o.tok_ints:
+  if kind in (3,5) and any(word in db.get(key,{}).get('key','') for word in unsafe):
+   return []
+ options=[]
+ for i in attacks:
+  _,source,target,*_=map(int,o.cand_ints[i])
+  if source<0 or target not in foes:continue
+  f=o.tok_feats[source]
+  preview=o.cand_feats[i]
+  card=db.get(o.tok_ints[source,1],{})
+  stats=card.get('vars',{})
+  if (f[0]<0 or f[1] or f[2]>0 or f[13] or f[14] or preview[6]<=0 or
+      card.get('target')!='AnyEnemy' or 'Damage' not in stats or
+      set(stats)-{'Damage','Cards','VulnerablePower','WeakPower','Block'} or
+      any('Discard' in x or 'Exhaust' in x or 'LoseHp' in x for x in card.get('signature',[]))):
+   continue
+  damage=float(preview[6])
+  if damage>=foes[target] and not preview[7]:continue
+  options.append((i,source,target,int(f[0]),damage))
+ # Increasing indices enumerate each combination once. Source ids prevent reuse.
+ energy=int(o.tok_feats[0,6])
+ frontier=[(0,(),set(),energy,foes)]
+ for depth in range(5):
+  pending=[]
+  for start,line,used,left,health in frontier:
+   for n in range(start,len(options)):
+    i,source,target,cost,damage=options[n]
+    if source in used or cost>left or health[target]<=0:continue
+    hp=health.copy()
+    hp[target]-=damage
+    path=line+(i,)
+    if max(hp.values())<=0:return list(path)
+    if depth<4 and len(pending)<1500:
+     pending.append((n+1,path,used|{source},left-cost,hp))
+  if not pending:break
+  frontier=pending
+ return []
+
+def map_branches(o):
+ moves=[i for i,(kind,*_) in enumerate(o.cand_ints) if kind==15]
+ if not moves:return {}
+ def column(i):
+  source=int(o.cand_ints[i,1])
+  return o.tok_feats[source,1] if source>=0 else i
+ moves.sort(key=column)
+ branches={1:['유일한 길'],2:['왼쪽','오른쪽'],3:['왼쪽','가운데','오른쪽']}
+ labels=branches.get(len(moves),[f'왼쪽에서 {n+1}번째' for n in range(len(moves))])
+ return dict(zip(moves,labels))
+
+def upgrade_hint(o,i):
+ kind,a,b,*_=map(int,o.cand_ints[i])
+ if kind!=5 or min(a,b)<0 or o.tok_ints[b,2]!=12:return ''
+ old,new=o.tok_feats[a],o.tok_feats[b]
+ changes=[]
+ for field,label in ((0,'비용'),(2,'별'),(5,'피해'),(6,'방어'),(7,'효과'),(8,'추가 효과')):
+  if old[field]!=new[field] and min(old[field],new[field])>=0:
+   changes.append(f'{label} {old[field]:g}→{new[field]:g}')
+ for field,label in ((10,'보존'),(11,'소멸'),(15,'선천성')):
+  if old[field]!=new[field]:
+   changes.append(label+(' 추가' if new[field] else ' 제거'))
+ return '   '.join(changes[:3]) or '강화 미리보기에서 카드 효과 확인'
+
+def potion_to_free_slot(o):
+ if o.decision!=5 or 4 not in o.cand_ints[:,0]:return None
+ for i,(kind,j,*_) in enumerate(o.cand_ints):
+  if kind!=3 or j<0:continue
+  potion=catalog().get(o.tok_ints[j,1],{})
+  healing=potion.get('vars',{}).get('HealPercent',0)
+  if potion.get('key')=='POTION.FRUIT_JUICE' or (potion.get('key')=='POTION.BLOOD_POTION'
+      and healing and o.max_hp-o.hp>=math.ceil(o.max_hp*healing/100)):
+   return i
+ return None
+
+def potion_advice(o,probabilities,first,finish,name,action):
+ # Compare the actions that resolve the potion decision, independent of gold/card priority.
+ kinds=o.cand_ints[:,0]
+ offered=[j for j,(k,_,zone,*_) in enumerate(o.tok_ints) if k==6 and zone==8]
+ def item(j):
+  return f'{int(o.tok_feats[j,0])+1}번 {name(j)}'
+ def best(indices):
+  return max(indices,key=lambda i:float(probabilities[i]))
+ uses=[i for i,k in enumerate(kinds) if k==3]
+ if o.decision==5 and offered:
+  takes=[i for i,(_,a,*_) in enumerate(o.cand_ints) if kinds[i]==10 and a in offered]
+  drops=[i for i,k in enumerate(kinds) if k==4]
+  leave=[i for i,k in enumerate(kinds) if k==11]
+  if takes:
+   j=best(takes)
+   skip=leave and probabilities[leave[0]]>probabilities[j]
+   return '포션 보상 · '+name(o.cand_ints[j,1])+(' 건너뛰기' if skip else ' 받기')
+  reward=' / '.join(name(i) for i in offered[:2])
+  if not drops and not uses:return '포션 교체 불가 · '+reward
+  choice=potion_to_free_slot(o)
+  if choice is not None:
+   j=o.cand_ints[choice,1]
+   return f'{item(j)} 사용 → '+(reward+' 받기' if len(offered)==1 else '보상 다시 비교')
+  choice=best(drops+uses+leave)
+  if kinds[choice]==11 or (leave and probabilities[choice]<=probabilities[leave[0]]):
+   return f'기존 포션 유지 · {reward} 건너뛰기'
+  j=o.cand_ints[choice,1]
+  verb='사용' if kinds[choice]==3 else '버리기'
+  if len(offered)>1:return f'{item(j)} {verb} 후 보상 다시 비교'
+  return f'{item(j)} {verb} → {reward} 받기'
+ if o.decision!=1 or not uses:return ''
+ if finish:return '포션 보류 · 손패로 마무리 예상'
+ turn=next((i for i,k in enumerate(kinds) if k==1),None)
+ loss=float(o.cand_feats[turn,10]) if turn is not None else 0
+ guard=min(uses,key=lambda i:o.cand_feats[i,10])
+ after=float(o.cand_feats[guard,10])
+ if after<loss and loss>=o.hp>after:
+  return f'생존 후보 · {name(o.cand_ints[guard,1])} 사용 시 손실 {loss:g}→{after:g}'
+ if first in uses:return '지금 사용 · '+action(first).removeprefix('포션 사용 · ')
+ if after<loss and first==turn:return f'턴 종료 전 {name(o.cand_ints[guard,1])} · 손실 {loss:g}→{after:g}'
+ j=o.cand_ints[best(uses),1]
+ key=catalog().get(o.tok_ints[j,1],{}).get('key','')
+ timing={'ENERGY_POTION':'에너지 부족 시','SWIFT_POTION':'손패가 적을 때',
+         'DUPLICATOR':'핵심 카드 직전','FLEX_POTION':'연속 공격 직전',
+         'VULNERABLE_POTION':'집중 공격 직전','WEAK_POTION':'강한 공격 직전',
+         'BLOCK_POTION':'방어가 부족한 턴','GHOST_IN_A_JAR':'큰 피해 직전',
+         'FIRE_POTION':'위험한 적 처치 시','BLOOD_POTION':'회복량만큼 HP가 비면'}
+ when=timing.get(key.partition('.')[2],'다음 행동 후 재평가')
+ return f'{name(j)} 보류 · {when}'

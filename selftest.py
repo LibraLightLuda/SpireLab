@@ -38,6 +38,21 @@ def test_live(tmp):
    if time.monotonic()-start>40:raise TimeoutError(list(out.queue))
   response=C.read(tmp/'advice.json')
   assert response['seq']==1 and response['order'] and response['session']=='qa'
+  _,stage,rows,_=list(out.queue)[-1][2]
+  panel=response['panel']
+  state=C.read(tmp/'current.json')
+  assert overlay.live_display(state)[2][2][0][0]==rows[0][0]
+  assert overlay.live_display(dict(state,session='other'))=='AI 분석 중'
+  assert not (tmp/'watch').exists()
+  assert panel['stage']==stage
+  assert panel['rows']==[dict(name=name,probability=f'{p:.1%}',hint=hint,spans=overlay.hint_spans(hint)) for name,p,hint in rows[:5]]
+  hint='직접 피해 12   방어 5   턴 종료 시 손실 3 HP'
+  spans=overlay.hint_spans(hint)
+  assert ''.join(s['text'] for s in spans)==hint
+  assert [s['color'] for s in spans if s['text'].isdigit()]==list(overlay.STAT_INK.values())
+  assert not overlay.hint_spans('직접 피해 0   방어 0   턴 종료 시 손실 0 HP')
+  expected=response['order'] if len(response['order'])>1 else []
+  assert panel['plays']==[overlay.desc(C.parse(raw),i) for i in expected]
   sequence=response['order'];obs=C.parse(raw);assert not obs.tok_priv.any()
   print('verified source',source.name,obs.hp,obs.floor,sequence,'display',list(out.queue)[-1][2][2][:2])
   push(2,True);time.sleep(.6);assert C.read(tmp/'advice.json')['seq']==1
