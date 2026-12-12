@@ -3,10 +3,13 @@ import zipfile,subprocess,sys,os,json,hashlib
 root=Path(__file__).resolve().parent
 os.chdir(root)
 files='core.py train.py tree.py strategy.py panel.py overlay.py studio.py resume.py cluster.py saves.py matchup.py bootstrap.py fetch.py weights.json SpireLab.cmd Overlay.cmd DisableMod.cmd install.ps1 mod/Bridge.cs mod/AdvicePanel.cs mod/AnalysisHost.cs mod/SaveRouting.cs mod/SpireLab.json mod/SpireLab.csproj build.ps1 Setup.cs release.py README_KO.md RESEARCH.md VERIFICATION.md'.split()
-files+= [p for p in ['CHANGELOG_KO.md','advanced.py','SpireLab.exe','selftest.py','SaveManager.cmd','CLUSTER.md'] if Path(p).exists()]
+files+= ['guides/overlay.html','guides/training.html','guides/guide.css']
+files+= [p for p in ['CHANGELOG_KO.md','advanced.py','selftest.py','SaveManager.cmd','CLUSTER.md'] if Path(p).exists()]
+version=json.loads(Path('mod/SpireLab.json').read_text('utf-8-sig'))['version']
 base=Path(sys.base_prefix)
 def app(z):
  for f in files:z.write(f,f)
+ z.write('SpireLab.exe')
  for f in ['LICENSE','NOTICE.md']:z.write('vendor/alpha/'+f,'third-party/AlphaDefect/'+f)
  for f in ['SpireLab.dll','SpireLab.json']:z.write('package/SpireLab/'+f)
  host=Path('vendor/alpha/game-v0.111.0/engine/Sts2Headless/bin/Release/net9.0')
@@ -24,13 +27,14 @@ def runtime(z):
   if p.is_file():z.write(p)
 if __name__=='__main__':
  csc=Path(os.environ['windir'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+ subprocess.run([str(csc),'/nologo','/codepage:65001','/target:winexe','/platform:x64','/out:SpireLab.exe','Launcher.cs'],check=True)
  with zipfile.ZipFile('payload.zip','w',zipfile.ZIP_DEFLATED,compresslevel=2) as z:app(z);runtime(z)
  with zipfile.ZipFile('payload.zip') as z:
   assert z.testzip()==None and not any(k.endswith(('sts2.dll','.save','.run','.pt','.model')) or k.startswith(('runtime/','runs/','saves/')) for k in z.namelist())
- dest='SpireLab-OneClick-0.4.0.exe'
+ dest=f'SpireLab-OneClick-{version}.exe'
  subprocess.run([str(csc),'/nologo','/codepage:65001','/target:winexe','/r:System.Drawing.dll','/platform:x64','/r:System.IO.Compression.dll','/r:System.IO.Compression.FileSystem.dll','/r:System.Windows.Forms.dll','/resource:payload.zip,payload','/out:'+dest,'Setup.cs'],check=True)
- with zipfile.ZipFile('SpireLab-Source-0.4.0.zip','w',zipfile.ZIP_DEFLATED) as z:
-  for f in [p for p in files if p!='SpireLab.exe']+['README.md','Launcher.cs','Setup.cmd','qa.py','stress.py','pathcheck/Probe.csproj','pathcheck/Program.cs','pathcheck/check.ps1']:z.write(f)
+ with zipfile.ZipFile(f'SpireLab-Source-{version}.zip','w',zipfile.ZIP_DEFLATED) as z:
+  for f in files+['README.md','Launcher.cs','Setup.cmd','qa.py','stress.py','pathcheck/Probe.csproj','pathcheck/Program.cs','pathcheck/check.ps1']:z.write(f)
   for f in ['LICENSE','NOTICE.md']:z.write('vendor/alpha/'+f,'third-party/AlphaDefect/'+f)
  print(dest,Path(dest).stat().st_size,hashlib.sha256(Path(dest).read_bytes()).hexdigest())
 

@@ -14,6 +14,8 @@ sealed class Setup : Form
     readonly Label detail = new Label();
     readonly ProgressBar progress = new ProgressBar();
     readonly Button close = new Button();
+    readonly Button overlayGuide = new Button();
+    readonly Button trainingGuide = new Button();
     readonly string destination;
     readonly string log;
     readonly bool test, cpu;
@@ -27,7 +29,7 @@ sealed class Setup : Form
         destination = test ? Path.GetFullPath(args[1]) :
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SpireLabStudio");
         log = Path.Combine(Path.GetTempPath(), "SpireLab-install-" + Process.GetCurrentProcess().Id + ".log");
-        Text = "SpireLab 0.4.0  ·  원클릭 설치";
+        Text = "SpireLab 0.4.1  ·  원클릭 설치";
         Font = new Font("Malgun Gothic", 10);
         AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new Size(530, 226);
@@ -45,7 +47,9 @@ sealed class Setup : Form
         close.Text = "닫기";
         close.Enabled = false;
         close.Click += delegate { Close(); };
-        Controls.AddRange(new Control[]{title, progress, detail, close});
+        ConfigureGuide(overlayGuide, 24, "오버레이 가이드", "overlay.html");
+        ConfigureGuide(trainingGuide, 174, "학습 가이드", "training.html");
+        Controls.AddRange(new Control[]{title, progress, detail, overlayGuide, trainingGuide, close});
         FormClosing += delegate(object sender, FormClosingEventArgs e) {
             if (!finished && !waitingForGame && e.CloseReason == CloseReason.UserClosing) {
                 e.Cancel = true;
@@ -53,6 +57,25 @@ sealed class Setup : Form
             }
         };
         Shown += delegate { ThreadPool.QueueUserWorkItem(delegate { Install(); }); };
+    }
+
+    void ConfigureGuide(Button button, int left, string label, string filename)
+    {
+        button.SetBounds(left, 178, 140, 34);
+        button.Text = label;
+        button.Visible = false;
+        button.Click += delegate
+        {
+            string path = Path.Combine(destination, "guides", filename);
+            try
+            {
+                Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+            }
+            catch (Exception)
+            {
+                MessageBox.Show(this, "설치 폴더에서 가이드 파일을 여세요.\n" + path, "SpireLab");
+            }
+        };
     }
 
     void Status(string heading, string message)
@@ -146,6 +169,7 @@ sealed class Setup : Form
             finished = true;
             progress.Style = ProgressBarStyle.Continuous;
             progress.Value = result == 0 ? 100 : 0;
+            overlayGuide.Visible = trainingGuide.Visible = result == 0;
             close.Enabled = true;
             if (test) Close();
         }));

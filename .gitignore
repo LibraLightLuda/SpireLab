@@ -29,6 +29,11 @@
 !/README_KO.md
 !/RESEARCH.md
 !/VERIFICATION.md
+!/guides/
+/guides/*
+!/guides/overlay.html
+!/guides/training.html
+!/guides/guide.css
 !/weights.json
 !/Launcher.cs
 !/Setup.cs

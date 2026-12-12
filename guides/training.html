@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpireLab 학습 가이드</title>
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<main>
+  <nav aria-label="SpireLab 가이드">
+    <a href="overlay.html">오버레이 사용법</a>
+    <a href="training.html" aria-current="page">모델 학습</a>
+  </nav>
+  <h1>추천 모델 학습 가이드</h1>
+  <p class="intro">SpireLab Studio에서 캐릭터별 모델을 학습하고, 같은 시드의 평가에서 현재 적용 모델과 비교한 뒤 선택해 적용합니다.</p>
+
+  <h2>첫 학습 실행</h2>
+  <ol>
+    <li>파일 탐색기에서 <code>%LOCALAPPDATA%&#92;SpireLabStudio</code>를 열고 <strong>SpireLab.exe</strong>를 실행합니다. 소스 설치로 사용 중이면 설치 폴더의 <code>SpireLab.cmd</code>를 실행해도 됩니다.</li>
+    <li>학습할 <strong>캐릭터</strong>를 고르고 시작 모델을 <strong>공개 모델</strong>로 설정합니다. 선택한 캐릭터와 승천이 학습에 사용됩니다. 모델이 빠졌다면 <strong>공개 모델 설치</strong>를 누릅니다.</li>
+    <li>처음에는 아래 설정에서 작은 학습을 시작하고, 누적 행동과 마지막 저장 수치가 올라오는지 확인합니다.</li>
+  </ol>
+  <table aria-label="첫 학습 권장 설정">
+    <thead><tr><th scope="col">설정</th><th scope="col">권장값</th></tr></thead>
+    <tbody>
+      <tr><td>연산</td><td><code>auto</code>로 시작합니다. CUDA 오류가 반복되면 <code>cpu</code>로 실행할 수 있습니다.</td></tr>
+      <tr><td>종료 조건 · 목표 수량</td><td>누적 행동 · 10,000</td></tr>
+      <tr><td>워커 · CPU 스레드</td><td>4 · 2. 메모리가 부족하거나 플레이 중 버벅이면 워커를 2로 줄여 시험합니다.</td></tr>
+      <tr><td>배치 행동 · 저장 간격</td><td>256 · 2,048</td></tr>
+      <tr><td>평가 간격</td><td>0. 첫 학습은 끝난 뒤 수동 평가합니다.</td></tr>
+      <tr><td>자동 적용</td><td>체크 해제. 평가 확인 후 적용할 모델을 선택합니다.</td></tr>
+    </tbody>
+  </table>
+  <p><strong>학습 시작</strong>을 누릅니다. 워커와 게임 수에 따라 완료 시간은 달라집니다.</p>
+
+  <h2>중단하고 이어서 학습</h2>
+  <ul>
+    <li>잠시 쉴 때는 <strong>일시 정지</strong>를 누르고, 계속할 때는 같은 자리의 <strong>재개</strong>를 누릅니다.</li>
+    <li>프로그램을 닫기 전에는 <strong>저장 후 중단</strong>을 눌러 학습이 끝날 때까지 기다립니다. 창을 닫아도 실행 중인 학습은 계속될 수 있습니다.</li>
+    <li>나중에 같은 캐릭터의 <strong>이어서 학습</strong>을 선택합니다. 승천, 워커, 시드는 이전 값으로 복원됩니다. 누적 행동 10,000에서 저장했고 20,000개를 더 모으려면 목표 수량에 30,000을 입력합니다.</li>
+    <li>기존 학습이 있는 캐릭터를 공개 모델 등에서 다시 시작하면 그 캐릭터의 재개 지점이 교체됩니다. 재개 지점과 모델을 보관하려면 설치 폴더의 <code>runs</code>를 백업합니다.</li>
+  </ul>
+
+  <h2>평가하고 게임에 적용</h2>
+  <ol>
+    <li>학습한 캐릭터와 평가할 승천을 고릅니다. <strong>평가 판수</strong>에 100 이상을 입력하고 <strong>최근 모델 평가</strong>를 누릅니다. 같은 평가 시드로 후보와 현재 적용 모델을 비교하므로 각 평가에서 양쪽 게임을 모두 실행합니다.</li>
+    <li>최근 평가의 후보·기준 승리 수와 95% 구간을 비교합니다. 우세가 확인되면 <strong>선택 모델 적용</strong>을 누르고 <strong>적용 중</strong>에 표시된 파일명을 확인합니다. 학습과 수동 평가만 실행했다면 기존 적용 모델이 계속 사용됩니다.</li>
+    <li>추천이 만족스럽지 않으면 <strong>이전 모델</strong>로 되돌리거나 <strong>공개 모델 복원</strong>을 선택합니다.</li>
+  </ol>
+  <aside>자동 적용 옵션을 켜고 학습 중 평가를 수행할 때는 평가 판수가 100 이상이고 후보의 95% 구간 하한이 기준 모델의 상한보다 높아야 자동 적용됩니다.</aside>
+
+  <h2>로그와 모델 파일</h2>
+  <ul>
+    <li>Studio 아래 로그에서 실행 오류를 확인합니다. 설치 폴더에도 <code>job.log</code>와 학습 시 <code>training.log</code>가 기록됩니다.</li>
+    <li><strong>폴더 열기</strong>로 캐릭터의 기록을 확인할 수 있습니다. <code>resume.ckpt</code>는 이어서 학습할 상태, <code>evaluation.json</code>은 최근 비교 결과입니다.</li>
+    <li><strong>최근 모델 내보내기</strong>는 학습 모델을 따로 보관할 때 사용합니다. <strong>가져오기</strong>에는 출처를 신뢰하는 동일 캐릭터의 <code>.model</code>을 사용하세요.</li>
+  </ul>
+  <footer>SpireLab 0.4.1</footer>
+</main>
+</body>
+</html>

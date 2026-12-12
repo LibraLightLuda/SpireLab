@@ -1,6 +1,8 @@
-# SpireLab 0.4.0 · Windows 사용 설명서
+# SpireLab 0.4.1 · Windows 사용 설명서
 
-**설치한 PC에서는 Steam에서 게임만 실행하세요.** 처음 설치하는 PC에서는 SpireLab-OneClick-0.4.0.exe를 실행합니다. 게임이 열려 있으면 게임 종료 후 설치가 자동으로 이어집니다. 인터넷, Windows x64 및 정품 Steam 게임 v0.111.1 (cc1f9462)이 필요합니다. 설치 폴더에 분석기와 모델이 있으므로 설치 후에도 폴더를 보관하세요.
+**설치한 PC에서는 Steam에서 게임만 실행하세요.** 처음 설치하는 PC에서는 SpireLab-OneClick-0.4.1.exe를 실행합니다. 게임이 열려 있으면 게임 종료 후 설치가 자동으로 이어집니다. 인터넷, Windows x64 및 정품 Steam 게임 v0.111.1 (cc1f9462)이 필요합니다. 설치 폴더에 분석기와 모델이 있으므로 설치 후에도 폴더를 보관하세요.
+
+설치 완료 화면 또는 SpireLab Studio의 **가이드** 메뉴에서 [오버레이 가이드](guides/overlay.html)와 [학습 가이드](guides/training.html)를 열 수 있습니다.
 
 ## 세이브와 실제 게임
 

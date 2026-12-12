@@ -3,7 +3,7 @@
   "name": "SpireLab | 전략 도우미",
   "author": "SpireLab",
   "description": "게임 시작 시 싱글 플레이 AI 추천을 자동으로 표시합니다. 단독 사용 시 일반 세이브를 사용합니다. 플레이와 삭제가 원본에 반영됩니다.",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "has_pck": false,
   "has_dll": true,
   "dependencies": [],

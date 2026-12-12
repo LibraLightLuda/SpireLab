@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpireLab 오버레이 가이드</title>
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<main>
+  <nav aria-label="SpireLab 가이드">
+    <a href="overlay.html" aria-current="page">오버레이 사용법</a>
+    <a href="training.html">모델 학습</a>
+  </nav>
+  <h1>인게임 오버레이 사용법</h1>
+  <p class="intro">싱글 플레이에서 카드, 지도, 재련, 포션 선택을 게임 화면에서 확인합니다. 처음 설치한 공개 모델로 바로 사용할 수 있습니다.</p>
+
+  <h2>처음 켜기</h2>
+  <ol>
+    <li>설치가 끝나면 Steam에서 게임을 열고 모드 메뉴에서 <strong>SpireLab</strong>을 활성화합니다.</li>
+    <li>게임을 완전히 종료한 뒤 Steam에서 다시 실행합니다. 이후에는 게임 실행과 함께 분석기가 시작됩니다.</li>
+    <li>싱글 플레이에서 전투나 지도처럼 선택지가 있는 화면을 열면 패널이 표시됩니다. 모델을 처음 불러올 때는 잠시 <strong>AI 분석 중</strong>이 표시될 수 있습니다.</li>
+  </ol>
+  <aside>SpireLab만 켠 상태에서 <strong>일반 세이브 · 원본</strong>이 표시되면 평소의 일반 기록을 사용하고 있습니다. 게임의 런 포기와 프로필 삭제도 그 기록에 반영됩니다. 다른 모드도 함께 켜면 게임의 모드 세이브 경로를 사용합니다.</aside>
+
+  <h2>패널 조작</h2>
+  <table aria-label="오버레이 조작">
+    <thead><tr><th scope="col">조작</th><th scope="col">동작</th></tr></thead>
+    <tbody>
+      <tr><td>제목줄 드래그</td><td>패널을 화면 안에서 옮깁니다. 위치를 게임 창 크기에 대한 비율로 기억합니다.</td></tr>
+      <tr><td>오른쪽 화살표</td><td>설명을 접거나 펼칩니다. 접어도 카드와 대상 강조는 계속 표시됩니다.</td></tr>
+      <tr><td><kbd>F8</kbd></td><td>게임에서 패널과 강조 표시를 함께 숨기거나 복원합니다.</td></tr>
+      <tr><td><kbd>F7</kbd></td><td>Studio에서 별도로 연 외부 오버레이 창만 숨기거나 다시 표시합니다.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>추천 읽기</h2>
+  <ul>
+    <li><strong>전투</strong>에는 살구색 직접 피해, 하늘색 방어, 연한 빨강의 예상 HP 손실이 표시됩니다. HP 손실은 해당 행동 직후 턴을 끝낸다는 가정의 예상치입니다. 최대 다섯 장의 직접 공격 조합에서 전투 마무리 수를 찾으면 상단에 표시합니다. 카드 위 번호는 사용 순서를 나타내며, 카드 사용 후에는 갱신된 추천을 확인하세요.</li>
+    <li><strong>행동 선택 확률</strong>은 연보라색으로 표시됩니다. 모델이 현재 행동을 얼마나 우선하는지 보여주는 값입니다. 별도로 표시되는 클리어 빈도는 조건이 비슷한 평가 표본의 결과입니다.</li>
+    <li><strong>지도</strong>에서는 지금 이동 가능한 분기를 왼쪽부터 구분합니다. 민트색 별표는 추천 지점이며, 설명 줄은 연결된 다음 방을 보여줍니다.</li>
+    <li><strong>재련</strong>에서는 강화 추천과 피해, 방어, 비용 등 전후 차이를 비교합니다. <strong>카드 보상</strong>에서는 카드 역할을 함께 확인할 수 있습니다.</li>
+    <li><strong>포션</strong>은 지금 사용하거나 보류하는 이유를 안내합니다. 보상에서 칸이 가득 찼다면 보유 포션 사용, 버리기, 보상 건너뛰기 중 추천 행동을 표시합니다. 슬롯 번호는 왼쪽부터 셉니다.</li>
+  </ul>
+
+  <h2>패널이 보이지 않을 때</h2>
+  <ol>
+    <li>게임에서 <kbd>F8</kbd>을 눌러 표시를 복원하고, 현재 싱글 플레이 선택 화면인지 확인합니다.</li>
+    <li>모드 메뉴에서 SpireLab을 켠 뒤 게임을 재시작했는지, 게임이 Steam Windows <strong>v0.111.1 (cc1f9462)</strong>인지 확인합니다.</li>
+    <li>오류가 반복되면 파일 탐색기에 <code>%LOCALAPPDATA%&#92;SpireLab</code>을 입력하고 <code>analysis-error.log</code> 또는 <code>bridge-error.log</code>의 최근 내용을 확인합니다. 설치 폴더를 옮겼다면 원클릭 설치 파일로 경로를 다시 등록할 수 있습니다.</li>
+  </ol>
+  <footer>SpireLab 0.4.1</footer>
+</main>
+</body>
+</html>
