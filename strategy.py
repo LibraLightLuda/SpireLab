@@ -177,6 +177,8 @@ def guard_priority(o,probabilities):
   if f[6]>0 and f[10]==0 and not any('LoseHp' in x for x in sig):
    hits.append(i)
   elif f[8]>0 and f[6]==0 and not any(o.tok_feats[source,13:15]):
+   if (getattr(o,'extra',None) or {}).get('coop') and card.get('target') in ('AnyAlly','AllAllies'):
+    continue
    pure='cmd:CreatureCmd.GainBlock' in sig and all(x in (
     'cmd:CreatureCmd.GainBlock','hook:OnPlay','hook:OnUpgrade','cmd:CreatureCmd.TriggerAnim') for x in sig)
    if pure or (card.get('key')=='CARD.SURVIVOR' and not discard_value):
@@ -194,98 +196,423 @@ def guard_priority(o,probabilities):
  for i,w in zip(hits,weights):adjusted[i]+=freed*w/total
  return adjusted,True
 
-def combo_priority(o,probabilities,first):
- """Score a setup before the model's preferred play, using only visible hand cards."""
+# Each entry describes an observable trigger, not a permanent card preference.
+# Conditional/delayed effects without a reliable public signal stay with the policy.
+SETUPS={
+ 'attack':'RAGE INFLAME PROWESS FEEDING_FRENZY SETUP_STRIKE CALAMITY ONE_TWO_PUNCH MONARCHS_GAZE REAPER_FORM UNRELENTING ENVENOM ONE_FOR_ALL',
+ 'target':'HIGH_FIVE METEOR_SHOWER KNOW_THY_PLACE BASH BEAM_CELL BREAK COMET FALLING_STAR FEAR GAMMA_BLAST PUTREFY SHOCKWAVE SQUASH TAUNT THUNDERCLAP TREMBLE UPPERCUT ASSASSINATE DOMINATE EXPOSE',
+ 'guard':'FOOTWORK PROWESS ANTICIPATE ABRASIVE SHADOWMELD JUGGERNAUT BARRICADE',
+ 'play':'AFTERIMAGE SERPENT_FORM DANSE_MACABRE STRANGLE OBLIVION THE_SEALED_THRONE',
+ 'power':'STORM SUBROUTINE SIGNAL_BOOST SYNTHESIS',
+ 'skill':'BURST POUNCE CORRUPTION MASTER_PLANNER',
+ 'shiv':'ACCURACY PHANTOM_BLADES',
+ 'exhaust':'FEEL_NO_PAIN DARK_EMBRACE',
+ 'draw':'SPEEDSTER',
+ 'hp':'RUPTURE INFERNO',
+ 'soul':'HAUNT DEVOUR_LIFE',
+ 'doom':'SHROUD',
+ 'debuff':'VICIOUS SLEIGHT_OF_FLESH',
+ 'generate':'ARSENAL PILLAR_OF_CREATION',
+ 'ethereal':'SPIRIT_OF_ASH VEILPIERCER',
+ 'summon':'CALCIFY',
+ 'blade':'PARRY SWORD_SAGE CONQUEROR SEEKING_EDGE',
+ 'late_attack':'FINISHER BEAT_INTO_SHAPE RATTLE',
+ 'block_attack':'BODY_SLAM',
+ 'zero_attack':'FERAL',
+ 'exhaust_first':'EVIL_EYE',
+ 'shiv_area':'FAN_OF_KNIVES',
+}
+TRIGGERS={}
+for trigger,keys in SETUPS.items():
+ for key in keys.split():TRIGGERS.setdefault(key,set()).add(trigger)
+
+# Safe, persistent payoffs with no up-front HP loss or mandatory end turn.
+GROWTH={
+ 'DEMON_FORM':'매 턴 힘 증가','PYRE':'매 턴 에너지 증가','ETERNAL_ARMOR':'판금으로 후속 방어',
+ 'ECHO_FORM':'매 턴 첫 카드 재사용','DEMESNE':'매 턴 에너지와 드로우',
+ 'ROLLING_BOULDER':'매 턴 광역 피해 증가','CREATIVE_AI':'매 턴 파워 생성',
+ 'GENESIS':'매 턴 별 획득','SENTRY_MODE':'매 턴 카드 생성','SPECTRUM_SHIFT':'매 턴 무색 카드 생성',
+ 'UNMOVABLE':'매 턴 첫 카드 방어 2배','SERPENT_FORM':'카드마다 추가 피해',
+ 'SPEEDSTER':'드로우마다 광역 피해','CALAMITY':'공격마다 추가 카드',
+ 'REAPER_FORM':'공격 피해만큼 종말 부여','BARRICADE':'남는 방어 유지',
+ 'WELL_LAID_PLANS':'턴 종료 시 손패 유지',
+}
+GENERATORS=set('LUMINESCE WISP FUEL SUPERCRITICAL PRODUCTION ALIGNMENT ADRENALINE BIG_BANG'.split())
+LIMITS={'CARD.NORMALITY','RELIC.VELVET_CHOKER','POWER.RINGING_POWER',
+        'POWER.SLOTH_POWER','POWER.SMOGGY_POWER','POWER.ECHO_FORM_POWER',
+        'POWER.BURST_POWER','POWER.DUPLICATION_POWER'}
+
+def energy_plan(o,probabilities,first,name):
+ """Invest a quiet turn. Only the first action must be taken before re-evaluating."""
  unchanged=probabilities,[],''
- if o.decision!=1 or o.cand_ints[first,0]!=2:return unchanged
+ if o.decision!=1 or o.cand_ints[first,0] not in (1,2):return unchanged
+ db=catalog()
+ end=next((i for i,(k,*_) in enumerate(o.cand_ints) if k==1),None)
+ if end is None or o.cand_feats[end,10]!=0 or o.cand_feats[first,7]:return unchanged
+ energy=int(o.tok_feats[0,6])
+ hand=[]
+ health=0
+ for j,(kind,key,zone,*_) in enumerate(o.tok_ints):
+  if kind==2 and zone==2 and o.tok_feats[j,3]:
+   if o.tok_feats[j,8]>0:return unchanged
+   health+=float(o.tok_feats[j,0]+o.tok_feats[j,2])
+  if kind==4 and zone==3:hand.append(j)
+  if (kind in (3,5) or (kind==4 and zone==3)) and db.get(key,{}).get('key') in LIMITS:return unchanged
+ if not health:return unchanged
+ actions={int(src):i for i,(kind,src,*_) in enumerate(o.cand_ints) if kind==2 and src>=0
+          and not o.cand_feats[i,10]}
+ # Preserve short fights and visible lethal attacks, even if the finisher solver abstains.
+ if health<=max(16,1.5*max((float(o.cand_feats[i,6]) for i in actions.values()),default=0)):return unchanged
+ available=set((getattr(o,'extra',None) or {}).get('energyOnly',[]))
+ powers=[]
+ fuel=[]
+ for slot,j in enumerate(hand):
+  f=o.tok_feats[j]
+  if f[0]<0 or f[1] or f[2]>0 or f[12] or f[14]:continue
+  card=db.get(o.tok_ints[j,1],{})
+  key=card.get('key','').removeprefix('CARD.')
+  cost=int(f[0])
+  if key in GROWTH and card.get('type')=='Power':
+   if j in actions and cost<=energy or (slot in available and cost>energy):
+    powers.append((j,key,cost))
+  if key in GENERATORS and j in actions and cost<=energy:
+   base=(card.get('upgrade',{}) if f[3] else card).get('vars',{}).get('Energy',0)
+   amount=base if key=='BIG_BANG' else int(f[7]) or base
+   if amount>cost:fuel.append((j,amount-cost))
+ options=[]
+ for j,key,cost in powers:
+  if j in actions:
+   action=actions[j]
+   reason=GROWTH[key]
+   # Save retained generators when this power is already affordable.
+   bonus=.53 if energy>=cost+1 or health>=40 else .39
+   if key in ('PYRE','DEMON_FORM','ETERNAL_ARMOR'):bonus+=.08
+  else:
+   usable=[(gain,src) for src,gain in fuel if energy+gain>=cost]
+   if not usable:continue
+   gain,src=min(usable)
+   action=actions[src]
+   reason=f'에너지 {energy}→{energy+gain} · {name(j)} 가능'
+   bonus=.51 if health>=40 else .35
+   if key in ('PYRE','DEMON_FORM','ETERNAL_ARMOR'):bonus+=.06
+  # Prefer a power that can already be played over consuming a retained card.
+  if j not in actions and any(p in actions for p,_,_ in powers):continue
+  options.append((bonus+.25*float(probabilities[action]),action,bonus,reason))
+ if not options:return unchanged
+ _,action,bonus,reason=max(options)
+ if first==action:return probabilities,[action],reason
+ # Interpolate with the distribution so a near-zero play can be considered,
+ # without inventing policy mass for future, currently illegal actions.
+ adjusted=probabilities*(1-bonus)
+ adjusted[action]+=bonus
+ if adjusted.argmax()!=action:return unchanged
+ return adjusted,[action],reason
+
+def body_slam_priority(o,probabilities,first):
+ """Use the local player's block. An attack preview is for the current state,
+ not for the state after the preceding block card."""
+ db=catalog()
+ slams=[i for i,(kind,src,*_) in enumerate(o.cand_ints) if kind==2 and src>=0
+        and db.get(o.tok_ints[src,1],{}).get('key')=='CARD.BODY_SLAM']
+ if not slams:return probabilities,[],''
+ end=next((i for i,(kind,*_) in enumerate(o.cand_ints) if kind==1),None)
+ if end is None:return probabilities,[],''
+ block=next((float(o.tok_feats[j,2]) for j,(k,_,z,*_) in enumerate(o.tok_ints)
+             if k==2 and z==1 and o.tok_feats[j,5]),0.)
+ empty=[i for i in slams if not block and max(o.cand_feats[i,4],o.cand_feats[i,6],o.cand_feats[i,7])<=0]
+ energy,stars=o.tok_feats[0,6:9:2]
+ loss=o.cand_feats[end,10]
+ effects={db.get(key,{}).get('key') for k,key,z,*_ in o.tok_ints if k in (3,5) or (k==4 and z==3)}
+ pairs=[]
+ if not effects & (LIMITS|{'POWER.THORNS_POWER','POWER.SHARP_HIDE_POWER'}):
+  for j in slams:
+   if o.cand_feats[j,7]:continue
+   slam=o.tok_feats[o.cand_ints[j,1]]
+   for i,(kind,src,*_) in enumerate(o.cand_ints):
+    if kind!=2 or src<0 or i in slams:continue
+    gain=o.cand_feats[i,8]
+    if gain<=0 or o.cand_feats[i,10]>loss or o.cand_feats[i,10]>=o.hp:continue
+    if i!=first and first not in slams:continue
+    f=o.tok_feats[src]
+    if any(x[0]<0 or x[1] or x[12] or x[14] for x in (slam,f)):continue
+    if slam[0]+f[0]>energy or max(0,slam[2])+max(0,f[2])>stars:continue
+    card=db.get(o.tok_ints[src,1],{})
+    if card.get('target')=='AnyAlly' or 'HpLoss' in card.get('vars',{}):continue
+    if o.cand_feats[i,7] and o.cand_ints[i,2]==o.cand_ints[j,2]:continue
+    # Favor actual block and survival over the policy's standalone defense score.
+    score=gain+loss-o.cand_feats[i,10]+o.cand_feats[i,6]-f[0]
+    pairs.append((score,probabilities[i],probabilities[j],i,j))
+ adjusted=probabilities.copy()
+ if pairs and not o.cand_feats[first,7]:
+  _,_,_,i,j=max(pairs)
+  if first in slams:
+   # Several targets/copies can all represent the same premature attack.
+   share=sum(float(adjusted[k]) for k in slams)
+   adjusted[slams]=0
+   adjusted[i]+=share
+  elif empty:
+   adjusted[i]+=adjusted[empty].sum()
+   adjusted[empty]=0
+  return adjusted,[i,j],f'방어 {block:g}→{block+o.cand_feats[i,8]:g} 예상'
+ if not empty:return probabilities,[],''
+ # No affordable setup. Never spend an otherwise empty attack, even at cost 0.
+ mass=adjusted[empty].sum()
+ adjusted[empty]=0
+ alternatives=[i for i,(kind,*_) in enumerate(o.cand_ints) if kind==2 and i not in empty
+               and o.cand_feats[i,10]<=loss and (o.cand_feats[i,6]>0 or o.cand_feats[i,10]<loss)]
+ best=max(alternatives,key=lambda i:(loss-o.cand_feats[i,10]+o.cand_feats[i,6],adjusted[i]),default=end)
+ if first in empty:
+  if not alternatives:
+   best=max((i for i,(kind,*_) in enumerate(o.cand_ints) if kind in (1,2) and i not in empty),
+            key=lambda i:adjusted[i],default=end)
+  adjusted[best]+=mass
+ else:adjusted[first]+=mass
+ return adjusted,[],''
+
+def combo_priority(o,probabilities,first):
+ """Search the visible hand for legal trigger pairs, then reweight the opener."""
+ unchanged=probabilities,[],''
+ if o.decision!=1:return unchanged
+ adjusted,order,reason=body_slam_priority(o,probabilities,first)
+ if order:return adjusted,order,reason
+ if adjusted is not probabilities:
+  probabilities=adjusted
+  first=int(adjusted.argmax())
+  unchanged=probabilities,[],''
+ if o.cand_ints[first,0]!=2:return unchanged
  db=catalog()
  cards={}
  for i,(kind,src,*_) in enumerate(o.cand_ints):
   if kind!=2 or src<0 or o.tok_ints[src,2]!=3:continue
   f=o.tok_feats[src]
-  # X and star costs can't be budgeted as ordinary energy.
-  if f[0]<0 or f[1] or f[2]>0 or f[14]:continue
+  # Reserve fixed stars separately. X costs remain outside the pair search.
+  if f[0]<0 or f[1] or f[2]>o.tok_feats[0,8] or f[12] or f[14]:continue
   card=db.get(o.tok_ints[src,1])
-  if card:cards[i]=(int(src),int(f[0]),card)
+  if card and card['key']!='CARD.BODY_SLAM':cards[i]=(int(src),int(f[0]),card)
  if first not in cards or len(cards)<2:return unchanged
  if o.cand_feats[first,7]>0 or o.cand_feats[first,10]>=o.hp:return unchanged
  active={db.get(key,{}).get('key') for kind,key,zone,*_ in o.tok_ints
          if kind in (3,5) or (kind==4 and zone==3)}
- if active & {'CARD.NORMALITY','RELIC.VELVET_CHOKER','POWER.RINGING_POWER',
-              'POWER.SLOTH_POWER','POWER.SMOGGY_POWER','POWER.ECHO_FORM_POWER',
-              'POWER.BURST_POWER','POWER.DUPLICATION_POWER'}:return unchanged
+ if active & LIMITS:return unchanged
+ enemies=sum(1 for t,(k,_,z,*_) in enumerate(o.tok_ints) if k==2 and z==2 and o.tok_feats[t,3])
+ drawable='POWER.NO_DRAW_POWER' not in active and any(k==4 and z in (4,5,16,17,18) for k,_,z,*_ in o.tok_ints)
  end=next((i for i,k in enumerate(o.cand_ints[:,0]) if k==1),None)
  if end is None:return unchanged
  loss=float(o.cand_feats[end,10])
  energy=int(o.tok_feats[0,6])
+ def stars(src):return max(0,int(o.tok_feats[src,2]))
  def benefit(i,j):
   source,price,setup=cards[i]
   src,cost,follow=cards[j]
   preview=o.cand_feats[j]
   left=energy-price-cost
+  if stars(source)+stars(src)>o.tok_feats[0,8]:return
   if source==src or left<0 or max(o.cand_feats[i,10],preview[10])>=o.hp:return
   if o.cand_feats[i,10]>loss or (price and preview[10]>0 and left<1):return
   if follow['key']=='CARD.FTL':return
+  if 'HpLoss' in setup.get('vars',{}) and setup['key']!='CARD.HAUNT':return
   attack=follow.get('type')=='Attack' and preview[6]>0
   guard=preview[8]>0 and 'Block' in follow.get('vars',{})
   if attack and active & {'POWER.THORNS_POWER','POWER.SHARP_HIDE_POWER'}:return
-  key=setup['key']
-  if key=='CARD.AFTERIMAGE':
+  key=setup['key'][5:]
+  nxt=follow['key'][5:]
+  family=TRIGGERS.get(key,())
+  if o.cand_feats[i,7]>0:return
+  own_target=int(o.cand_ints[i,2])
+  target=int(o.cand_ints[j,2])
+  sig=follow.get('signature',[])
+  values=follow.get('vars',{})
+  skill=follow.get('type')=='Skill'
+  power=follow.get('type')=='Power'
+  can_block=loss>0 or bool(active & {'POWER.BARRICADE_POWER','POWER.JUGGERNAUT_POWER','CARD.BODY_SLAM'})
+  if nxt=='FINISHER' and setup['type']=='Attack' and key!='FINISHER':return '공격 후 마무리 1회 추가'
+  if nxt=='BEAT_INTO_SHAPE' and setup['type']=='Attack' and own_target==target and target>=0:return '같은 적 공격 후 단조 증가'
+  if nxt=='RATTLE' and 'OstyDamage' in setup['vars']:return '골골이 공격 후 반복 증가'
+  if nxt=='EVIL_EYE' and o.tok_feats[source,11] and can_block:return '소멸 후 추가 방어'
+  if nxt=='SOVEREIGN_BLADE' and 'blade' in family:
+   if key=='PARRY' and can_block:return '검 사용 시 방어 획득'
+   if key=='SWORD_SAGE':return '군주의 칼날 재사용'
+   if key=='CONQUEROR' and own_target==target and target>=0:return '같은 적에게 검 피해 2배'
+   if key=='SEEKING_EDGE' and enemies>1:return '군주의 칼날 광역 공격'
+  if key=='AFTERIMAGE' and can_block:
    amount=int(o.tok_feats[source,7]) or 1
    return f'추가 방어 {amount} 예상'
-  if key=='CARD.SERPENT_FORM':return '사용 시 추가 피해'
-  if key=='CARD.DANSE_MACABRE' and cost>=setup['vars']['Energy']:return '비용 조건으로 방어 획득'
-  if key=='CARD.FOOTWORK' and guard:return '민첩으로 방어 증가'
-  if key=='CARD.JUGGERNAUT' and guard:return '방어 획득 시 추가 피해'
-  if key=='CARD.RAGE' and attack:return '공격 시 방어 획득'
-  if key=='CARD.INFLAME' and attack:return '힘으로 공격 피해 증가'
-  if key=='CARD.ACCURACY' and follow['key']=='CARD.SHIV':return '단도 피해 증가'
-  if key=='CARD.ENVENOM' and attack and o.cand_ints[j,2]>=0 and (
-      preview[6]>o.tok_feats[o.cand_ints[j,2],2]) and 'POWER.ARTIFACT_POWER' not in active:
-   return '공격으로 중독 부여'
-  if key in ('CARD.FEEL_NO_PAIN','CARD.DARK_EMBRACE') and o.tok_feats[src,11]:
-   return '소멸 시 '+('방어 획득' if key=='CARD.FEEL_NO_PAIN' else '카드 뽑기')
-
- # If the policy already leads with setup, show a compatible second play.
- # Prefer a follow-up which also closes the current defense gap.
- def follow_score(j):
-  saved=max(0.,loss-float(o.cand_feats[j,10]))
-  return float(probabilities[j])+.2*saved/max(1.,loss)
- followers=[j for j in cards if cards[j][0]!=cards[first][0] and probabilities[j]>0]
- if followers:
-  second=max(followers,key=follow_score)
-  reason=benefit(first,second)
-  if reason:return probabilities,[int(first),int(second)],reason
-
+  if key=='SERPENT_FORM':return '사용 시 추가 피해'
+  if key=='DANSE_MACABRE' and cost>=setup['vars']['Energy'] and can_block:return '비용 조건으로 방어 획득'
+  if key=='THE_SEALED_THRONE':return '카드 사용 시 별 획득'
+  if key in ('STRANGLE','OBLIVION') and 'POWER.ARTIFACT_POWER' not in active:
+   return '사용 시 '+('적 체력 감소' if key=='STRANGLE' else '종말 부여')
+  if guard:
+   if key in ('FOOTWORK','PROWESS','ABRASIVE','ANTICIPATE') and can_block:return '민첩으로 방어 증가'
+   if key=='SHADOWMELD' and can_block:return '방어 획득량 2배'
+   if key=='JUGGERNAUT':return '방어 획득 시 추가 피해'
+   if key=='BARRICADE' and preview[8]>loss:return '남는 방어 유지'
+  if attack:
+   if key=='RAGE' and can_block:
+    amount=int(o.tok_feats[source,7]) or (5 if o.tok_feats[source,3] else 3)
+    return f'공격마다 방어 {amount}'
+   if key in ('INFLAME','PROWESS','SETUP_STRIKE','FEEDING_FRENZY'):return '힘으로 공격 피해 증가'
+   if key=='CALAMITY':return '공격 카드 추가 생성'
+   if key=='ONE_TWO_PUNCH':return '다음 공격 재사용'
+   if key=='ONE_FOR_ALL' and cost==0:return '0비용 공격 강화'
+   if key=='UNRELENTING' and cost>0:return '다음 공격 비용 0'
+   if key=='MONARCHS_GAZE' and loss and 'POWER.ARTIFACT_POWER' not in active:return '공격 시 적 힘 감소'
+   if key=='FERAL' and cost==0:return '0비용 공격 회수'
+   if key=='FAN_OF_KNIVES' and nxt=='SHIV' and enemies>1:return '단도 광역 공격'
+   if 'shiv' in family and nxt=='SHIV':return '단도 피해 증가'
+   if key=='CALCIFY' and 'OstyDamage' in values:return '골골이 피해 증가'
+   if target>=0 and preview[6]>o.tok_feats[target,2] and 'POWER.ARTIFACT_POWER' not in active:
+    if key=='ENVENOM':return '공격으로 중독 부여'
+    if key=='REAPER_FORM':return '피해만큼 종말 부여'
+   if 'target' in family and (own_target==target and target>=0 or setup.get('target')=='AllEnemies'):
+    if key=='EXPOSE':
+     if target>=0 and o.tok_feats[target,2]>0:return '먼저 적 방어 제거'
+    elif key!='EXPOSE' and not active & {'POWER.ARTIFACT_POWER','POWER.VULNERABLE_POWER'}:
+     return '취약 후 공격 피해 증가'
+  if 'power' in family and power:
+   if key=='SYNTHESIS' and cost>0:return '다음 파워 비용 0'
+   if key=='SIGNAL_BOOST':return '다음 파워 재사용'
+   if key=='STORM':return '파워 사용 시 전기 영창'
+   if key=='SUBROUTINE':return '파워 사용 시 에너지 획득'
+  if skill:
+   if key=='BURST' and nxt not in ('BURST','BATTLE_TRANCE') and 'HpLoss' not in values:return '다음 스킬 재사용'
+   if key=='POUNCE' and cost>0:return '다음 스킬 비용 0'
+   if key=='CORRUPTION' and cost>0:return '스킬 비용 0 · 사용 후 소멸'
+   if key=='MASTER_PLANNER':return '스킬에 교활 부여'
+  if 'exhaust' in family and o.tok_feats[src,11]:
+   if key=='FEEL_NO_PAIN' and can_block:return '소멸 시 방어 획득'
+   if key=='DARK_EMBRACE' and drawable:return '소멸 시 카드 뽑기'
+  if key=='SPEEDSTER' and nxt in DRAWS and drawable:return '드로우마다 광역 피해'
+  if 'soul' in family and nxt=='SOUL':return '영혼으로 '+('소환' if key=='DEVOUR_LIFE' else '적 체력 감소')
+  if 'hp' in family and nxt in ('BLOODLETTING','OFFERING','HEMOKINESIS') and o.hp>loss+values.get('HpLoss',0)+6:
+   return '체력 소모 시 '+('힘 획득' if key=='RUPTURE' else '광역 피해')
+  if 'POWER.ARTIFACT_POWER' not in active:
+   if key=='SHROUD' and 'DoomPower' in values and can_block:return '종말 부여 시 방어 획득'
+   if key=='VICIOUS' and ('VulnerablePower' in values or nxt in ('SHOCKWAVE','UPPERCUT','PUTREFY')) and drawable:return '취약 부여 시 카드 뽑기'
+   if key=='SLEIGHT_OF_FLESH' and values.keys() & {'VulnerablePower','WeakPower','DoomPower','PoisonPower'}:return '약화 효과로 추가 피해'
+  if 'generate' in family and 'ref:CARD.SHIV' in sig and nxt in ('BLADE_DANCE','CLOAK_AND_DAGGER'):
+   if key=='ARSENAL':return '단도 생성 시 힘 획득'
+   if can_block:return '단도 생성 시 방어 획득'
+  if o.tok_feats[src,9]:
+   if key=='SPIRIT_OF_ASH' and can_block:return '휘발성 사용 시 방어 획득'
+   if key=='VEILPIERCER' and cost>0:return '휘발성 비용 0'
+ # Evaluate every legal pair. The best follow-up may not be the current
+ # policy winner. Price, exposed HP, and actual trigger count limit the bonus.
  options=[]
  for i,(source,price,setup) in cards.items():
-  reason=benefit(i,first)
-  if not reason:continue
-  src,cost,_=cards[first]
-  left=energy-price-cost
-  # Count additional affordable triggers, never multiple targets of the same card.
-  costs={other:c for j,(other,c,_) in cards.items() if other not in (src,source) and benefit(i,j)}
-  spare=left
-  extra=0
-  for c in sorted(costs.values()):
-   if c>spare:break
-   spare-=c
-   extra+=1
-  # Transfer a share of the preferred action's weight to its prerequisite.
-  # Require stronger policy support when the pair uses nearly all energy.
-  p=float(probabilities[i])
-  if price and p<(.02 if extra or left>=2 else .08):continue
-  share=.52+.04*min(3,extra)+.02*min(2,left)
-  score=p+share*float(probabilities[first])
-  options.append((score,i,share,reason))
+  matches={j:r for j in cards if (r:=benefit(i,j))}
+  for j,reason in matches.items():
+   src,cost,follow=cards[j]
+   left=energy-price-cost
+   if i!=first and j!=first:
+    if o.cand_feats[j,10]>o.cand_feats[first,10] and loss and setup['key']!='CARD.RAGE':continue
+    if o.cand_feats[first,6]>0 and o.cand_feats[j,6]==0 and loss==0:continue
+   if setup['key']=='CARD.RAGE' and loss and o.cand_feats[j,10]>o.cand_feats[first,10]:
+    if left<1 and o.cand_feats[j,10]-max(3,o.tok_feats[source,7])>o.cand_feats[first,10]:continue
+   costs={cards[k][0]:(cards[k][1],stars(cards[k][0])) for k in matches if cards[k][0]!=src}
+   spare=left
+   spare_stars=o.tok_feats[0,8]-stars(src)-stars(source)
+   extra=0
+   for c,star in sorted(costs.values()):
+    if c>spare:break
+    if star>spare_stars:continue
+    spare-=c
+    spare_stars-=star
+    extra+=1
+   p=float(probabilities[i])
+   if i!=first and price and p<(.01 if extra or left>=2 else .05) and j!=first:continue
+   share=.52+.04*min(3,extra)+.02*min(2,left)
+   if setup['key']=='CARD.RAGE':
+    share+=.06
+    reason+=f' · 최대 {extra+1}회' if extra else ''
+   saved=max(0.,loss-float(o.cand_feats[j,10]))
+   rank=p+.65*float(probabilities[j])+.15*saved/max(1.,loss)+.04*min(extra,3)
+   if first in (i,j):rank+=.32
+   options.append((rank,i,j,share,reason))
  if not options:return unchanged
- score,i,share,reason=max(options,key=lambda opt:opt[0])
- if any(probabilities[j]>=score for j in range(len(probabilities)) if j not in (i,first)):return unchanged
+ _,i,j,share,reason=max(options,key=lambda opt:opt[0])
+ matched_policy=first==j
+ # When an attack also draws, use it after Rage and before a plain strike.
+ # The two attacks must fit together. Re-evaluate after each observed play.
+ if cards[i][2]['key']=='CARD.RAGE' and cards[j][2]['key'].startswith('CARD.STRIKE_') and drawable:
+  draw_attacks=[k for k,(src,cost,card) in cards.items()
+                if card['key'][5:] in DRAWS and card['type']=='Attack' and benefit(i,k)
+                and o.cand_ints[k,2]==o.cand_ints[j,2] and o.cand_feats[k,10]<=o.cand_feats[j,10]
+                and cards[i][1]+cards[j][1]+cost<=energy and stars(src)==0]
+  if draw_attacks:j=max(draw_attacks,key=lambda k:probabilities[k])
+ if first==i:return probabilities,[int(i),int(j)],reason
+ if not matched_policy:
+  # Never trade away the policy's immediate defense for a setup with no cover.
+  if loss and o.cand_feats[first,10]<loss and o.cand_feats[j,10]>o.cand_feats[first,10]:return unchanged
+  if cards[first][2]['key'][5:] in DRAWS and drawable:
+   if (not benefit(i,first) and cards[first][1]+cards[i][1]+cards[j][1]<=energy
+       and sum(stars(cards[k][0]) for k in (first,i,j))<=o.tok_feats[0,8]):
+    return probabilities,[int(first)],'연계 비용 확보 · 뽑은 뒤 재평가'
+  share*=.83
+ if probabilities[i]+share*probabilities[first]<=max((p for k,p in enumerate(probabilities) if k not in (first,i)),default=0):return unchanged
  adjusted=probabilities.copy()
  moved=share*float(probabilities[first])
  adjusted[first]-=moved
  adjusted[i]+=moved
- return adjusted,[int(i),int(first)],reason
+ if adjusted.argmax()!=i:return unchanged
+ return adjusted,[int(i),int(j)],reason
+
+# Unconditional draws only. Exclude forced hand replacement and card selection.
+DRAWS=set('BACKFLIP SHRUG_IT_OFF ADRENALINE BIG_BANG GLOW MINION_STRIKE DAGGER_THROW SKIM FINESSE FLASH_OF_STEEL COOLHEADED MASTER_OF_STRATEGY POMMEL_STRIKE SWEEPING_BEAM BATTLE_TRANCE ESCAPE_PLAN EXPERTISE SOUL SPOILS_OF_BATTLE SCOURGE HUDDLE_UP PARSE DRUM_OF_BATTLE SCRAWL ACROBATICS PREPARED'.split())
+
+def draw_priority(o,probabilities,order,reason):
+ """Reserve the visible line but commit only the draw. New hand = new plan."""
+ unchanged=probabilities,order,reason
+ if not order or o.decision!=1:return unchanged
+ db=catalog()
+ line=[int(o.cand_ints[i,1]) for i in order]
+ first=db[o.tok_ints[line[0],1]]['key'][5:]
+ if first in GENERATORS or first in DRAWS or first in ('AFTERIMAGE','SERPENT_FORM','STRANGLE','OBLIVION',
+    'SPEEDSTER','THE_SEALED_THRONE','BURST','POUNCE','CORRUPTION','MASTER_PLANNER','DANSE_MACABRE'):return unchanged
+ hand=sum(1 for k,_,zone,*_ in o.tok_ints if k==4 and zone==3)
+ # Draw pile, discard pile and publicly known top cards. Do not inspect identities.
+ stock=sum(1 for k,_,zone,*_ in o.tok_ints if k==4 and zone in (4,5,16,17,18))
+ if not stock:return unchanged
+ effects={db.get(key,{}).get('key') for kind,key,zone,*_ in o.tok_ints if kind in (3,5)}
+ if effects & (LIMITS|{'POWER.NO_DRAW_POWER','POWER.CONFUSED_POWER','POWER.CONFUSION_POWER','RELIC.SNECKO_EYE'}):return unchanged
+ end=next((i for i,(kind,*_) in enumerate(o.cand_ints) if kind==1),None)
+ if end is None:return unchanged
+ loss=o.cand_feats[end,10]
+ if loss>=o.hp:return unchanged
+ reserve=sum(int(o.tok_feats[j,0]) for j in line)
+ energy=int(o.tok_feats[0,6])
+ options=[]
+ for i,(kind,src,*_) in enumerate(o.cand_ints):
+  if kind!=2 or src<0 or src in line:continue
+  f=o.tok_feats[src]
+  if f[0]<0 or f[1] or f[2]>0 or f[14] or o.cand_feats[i,10]>loss:continue
+  card=db.get(o.tok_ints[src,1],{})
+  key=card.get('key','')[5:]
+  if key not in DRAWS or card['type']=='Power':continue
+  # Don't lose an existing trigger, e.g. Rage before a draw attack.
+  if card['type']=='Attack' and (loss or first in TRIGGERS or effects & {'POWER.THORNS_POWER','POWER.SHARP_HIDE_POWER'}):continue
+  if o.cand_feats[i,8] and ('guard' in TRIGGERS.get(first,()) or first=='BARRICADE'):continue
+  if f[11] and first in ('DARK_EMBRACE','FEEL_NO_PAIN'):continue
+  if key=='SOUL' and first in ('HAUNT','DEVOUR_LIFE'):continue
+  if key=='BATTLE_TRANCE' and any(db[o.tok_ints[j,1]]['key'][5:] in DRAWS for j in line):continue
+  if loss and f[0]>0 and o.cand_feats[i,10]>=loss:continue
+  values=(card.get('upgrade',{}) if f[3] else {}).get('vars',{})
+  def value(k,n):return int(values.get(k,card.get('vars',{}).get(k,n)))
+  gain=value('Energy',0) if key in GENERATORS else 0
+  left=energy-int(f[0])+gain-reserve
+  if left<0:continue
+  n=min(stock,11-hand,value('Cards',10 if key=='SCRAWL' else 1))
+  if n<1 or (key in ('ACROBATICS','PREPARED') and n<2):continue
+  bonus=.35+.06*min(3,n)+.035*min(2,left)+(.06 if f[0]<=gain else 0)
+  if key=='BATTLE_TRANCE':bonus-=.05
+  if left==0 and f[0]>gain and o.cand_feats[i,10]>=loss:bonus-=.06
+  options.append((float(probabilities[i])+bonus,i,bonus,n,left))
+ if not options:return unchanged
+ _,i,bonus,n,left=max(options)
+ adjusted=probabilities*(1-bonus)
+ adjusted[i]+=bonus
+ if adjusted.argmax()!=i:return unchanged
+ return adjusted,[int(i)],f'{n}장 뽑기 · 연계 {reserve} 확보 · 여유 {left}'
 
 def branch_labels(count):
  branches={1:['현재 경로'],2:['왼쪽','오른쪽'],3:['왼쪽','가운데','오른쪽']}
@@ -303,20 +630,34 @@ def map_branches(o):
 def route_advice(o,probabilities,branches,room_key,room_name):
  """Compare legal moves. If forced, preview the first downstream fork separately."""
  nodes={(int(f[0]),int(f[1])):j for j,((kind,*_),f) in enumerate(zip(o.tok_ints,o.tok_feats)) if kind==8}
+ current=next((j for j in nodes.values() if o.tok_feats[j,4]),None)
+ preview=(getattr(o,'extra',None) or {}).get('mapPreview',False)
+ def directions(origin,points):
+  if origin is None:return branch_labels(len(points))
+  column=o.tok_feats[origin,1]
+  labels=[]
+  for j in points:
+   delta=o.tok_feats[j,1]-column
+   labels.append('왼쪽 위' if delta<0 else '오른쪽 위' if delta>0 else '바로 위')
+  # Multiple available rooms can lie on the same side, e.g. with a travel relic.
+  if len(set(labels))!=len(labels):return branch_labels(len(points))
+  return labels
  def children(j):
   f=o.tok_feats[j]
   return [nodes[pos] for col in f[6:9] if col>0 and (pos:=(int(f[0])+1,int(col)-1)) in nodes]
  moves=list(branches)
  destinations=[int(o.cand_ints[i,1]) for i in moves]
  if any(j not in nodes.values() for j in destinations):return None
+ first_step=directions(current,destinations)[0]+' · '+room_name(destinations[0])
+ action='이동 가능해지면' if preview else '지금 이동'
  forced=[]
  while len(destinations)==1:
   j=destinations[0]
   forced.append(j)
   destinations=children(j)
  if not destinations:
-  return moves[0],['지금 이동 · '+room_name(forced[0])],[
-   ('현재 경로 · '+room_name(forced[0]),None,' → '.join(map(room_name,forced[1:5])))]
+  return moves[0],[action+' · '+first_step],[
+   (first_step,None,' → '.join(map(room_name,forced[1:5])))]
 
  def advance(key,hp,gold):
   if key=='Shop':gold=max(0,gold-150)
@@ -348,7 +689,8 @@ def route_advice(o,probabilities,branches,room_key,room_name):
  options=[]
  hp,gold=o.hp/max(o.max_hp,1),o.gold
  for j in forced:hp,gold=advance(room_key(j),hp,gold)
- for n,(label,j) in enumerate(zip(branch_labels(len(destinations)),destinations)):
+ labels=directions(forced[-1] if forced else current,destinations)
+ for n,(label,j) in enumerate(zip(labels,destinations)):
   score,path=best(j,0,hp,gold)
   if not forced:
    score+=.65*math.log(.08+float(probabilities[moves[n]]))
@@ -362,9 +704,15 @@ def route_advice(o,probabilities,branches,room_key,room_name):
   if len(path)>1:hint+='  ·  이후 '+' → '.join(map(room_name,path[1:]))
   rows.append((name,w/total,hint))
  if forced:
-  tips=['지금 이동 · '+room_name(forced[0]),f'{len(forced)}칸 이동 후 분기 예상 · '+rows[0][0]]
+  tips=[action+' · '+first_step,f'{len(forced)}칸 이동 후 분기 예상 · '+rows[0][0]]
   return moves[0],tips,rows
- return moves[options[0][1]],['추천 경로 · '+rows[0][0]],rows
+ chosen=moves[options[0][1]]
+ tips=[('이동 가능해지면 · ' if preview else '추천 경로 · ')+rows[0][0]]
+ if len(destinations)==2:
+  left,right=map(children,destinations)
+  if len(left)==1 and left==right:
+   tips.append(f'두 길 모두 다음은 {room_name(left[0])} · 현재 HP {o.hp}/{o.max_hp}')
+ return chosen,tips,rows
 
 def upgrade_hint(o,i):
  kind,a,b,*_=map(int,o.cand_ints[i])

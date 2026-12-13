@@ -11,11 +11,63 @@ for file in ('cards','relics','potions','monsters','events','ancients','rest_sit
   if key.endswith(('.title','.name')):LOC[key.rsplit('.',1)[0]]=re.sub(r'\[.*?\]','',value)
 LOC.update(SKIP='건너뛰기',SKIP_CARD='건너뛰기',REROLL='다시 뽑기',SMITH='강화',HEAL='휴식',REST='휴식',CARD_REMOVAL='카드 제거',Monster='일반 전투',Elite='엘리트',Unknown='미지',Treasure='보물',RestSite='휴식처',Shop='상점',Boss='보스',Ancient='고대의 존재',CardReward='카드 보상',GoldReward='골드',PotionReward='포션',RelicReward='유물')
 kinds='대기 전투 카드선택 카드보상 묶음 보상 이벤트 휴식처 상점 보물 미니게임 지도 종료'.split()
+def visible(text):
+ # Never guess an unresolved localization variable (including nested choices).
+ if not text or '{' in text or '}' in text:return ''
+ return ' '.join(re.sub(r'\[/?[a-zA-Z][^]]*\]','',text).split())
+
+def event_option(o,i):
+ info=(o.extra or {}).get('events',{}).get(str(i),{})
+ pos=info.get('button')
+ button=f'화면 {pos}번' if pos else f'후보 {i+1}'
+ key=o.labels[i] if o.labels else ''
+ title=visible(info.get('title')) or visible(LOC.get(key)) or visible(LOC.get(key.split('.')[-1]))
+ effect=visible(info.get('description'))
+ if key=='THE_FUTURE_OF_POTIONS.pages.INITIAL.options.POTION':
+  deal=re.fullmatch(r'(.+?)(?:을\(를\)|을|를) 잃습니다\. 강화된 (.+?) 카드를 얻습니다\.?',effect)
+  if deal:
+   potion,reward=deal.groups()
+   return button+' · '+potion+' 교환','강화된 '+reward+' 카드 3장 중 1장 선택'
+  en=re.fullmatch(r'Lose (.+?)\. Obtain an Upgraded (Common|Uncommon|Rare) (Attack|Skill|Power)\.',effect)
+  if en:
+   potion,rarity,kind=en.groups()
+   potion=LOC.get(info.get('potion'),potion)
+   reward={'Common':'일반','Uncommon':'고급','Rare':'희귀'}[rarity]+' '+{'Attack':'공격','Skill':'스킬','Power':'파워'}[kind]
+   return button+' · '+potion+' 교환','강화된 '+reward+' 카드 3장 중 1장 선택'
+ return button+' · '+(title or '이벤트 선택지'),effect or '게임 화면에서 비용과 효과 확인'
+
+def event_tips(o,first):
+ name,effect=event_option(o,first)
+ if not name.startswith('화면'):return []
+ if name.endswith(' 교환') and effect.startswith('강화된 '):
+  goal=effect.split(' 카드')[0]
+  retained=[]
+  for i,(kind,*_) in enumerate(o.cand_ints):
+   if i==first or kind!=12:continue
+   other=event_option(o,i)[0]
+   if other.endswith(' 교환'):retained.append(other.split(' · ')[1][:-3])
+  keep='유지 · '+' / '.join(retained)
+  if {'화염 포션','폭발성 앰플'}<=set(retained):keep='화염과 폭발성 앰플을 남겨 즉시 피해 확보'
+  elif {'취약 포션','화염 포션'}<=set(retained):keep='취약과 화염 포션을 남겨 단일 적에 대비'
+  elif {'취약 포션','폭발성 앰플'}<=set(retained):keep='취약과 폭발성 앰플을 남겨 다수전에 대비'
+  return [name.split(' · ')[0]+' 추천 · '+goal+' 확보 기회']+([keep] if retained else [])
+ return [name.split(' · ')[0]+' 추천 · 아래에서 효과 확인']
+
 def token_name(o,j):
  if j<0:return ''
  name=VOC[o.tok_ints[j,1]]
  entry=name.split(':')[-1] if ':' in name else name.partition('.')[2]
- return LOC.get(entry,entry)+('+' if o.tok_ints[j,0]==4 and o.tok_feats[j,3]>0 else '')
+ return (visible(LOC.get(entry,entry)) or '대상')+('+' if o.tok_ints[j,0]==4 and o.tok_feats[j,3]>0 else '')
+def party_target(o,i):
+ coop=(o.extra or {}).get('coop',{})
+ seat=coop.get('targets',{}).get(str(i))
+ if not seat:return ''
+ if seat==coop['seat']:return '나'
+ target=int(o.cand_ints[i,2])
+ key=VOC[o.tok_ints[target,1]].split('.')[-1]
+ char=C.NAMES.get(key,token_name(o,target)).rstrip(' *')
+ return f'{seat}P {char}'
+
 def desc(o,i):
  kind,a,b,key,_=map(int,o.cand_ints[i]);f=o.cand_feats[i]
  def tok(j):return token_name(o,j)
@@ -25,15 +77,22 @@ def desc(o,i):
  if kind==9:return f'카드 묶음 {int(f[0])+1}'
  if kind==15:
   return strategy.map_branches(o)[i]+'  ·  '+(src or '이동')
- if kind==12:src=LOC.get(raw,LOC.get(raw.rsplit('.',1)[-1],src or raw.rsplit('.',1)[-1]))
+ if kind==12:return event_option(o,i)[0]
  if kind==10 and a>=0 and o.tok_ints[a,0]==6:return '포션 받기 · '+tok(a)
  if kind==10 and raw in LOC:src=LOC[raw]
  if kind==13:src=LOC.get(raw,src)
  if kind==8:src=LOC.get(raw,src)
- if kind in (1,6,11,17):return {1:'턴 종료',6:'선택 확정',11:'계속 진행',17:'유물 건너뛰기'}[kind]
- if not src:src=raw or f'선택지 {i+1}'
- if kind in (2,3) and b>=0 and not (kind==3 and o.tok_ints[b,2]==1):
-  src+='  →  '+tok(b)+' ('+str(int(o.tok_feats[b,0]))+' HP)'
+ if kind==11:
+  if o.decision==5:
+   pending=10 in o.cand_ints[:,0] or any(k==6 and zone==8 for k,_,zone,*_ in o.tok_ints)
+   return '남은 보상 건너뛰기' if pending else '보상 수령 완료 · 지도 열기'
+  return {7:'휴식처 나가기',8:'상점 나가기'}.get(o.decision,'현재 화면 닫기')
+ if kind in (1,6,17):return {1:'턴 종료',6:'선택 확정',17:'유물 건너뛰기'}[kind]
+ src=visible(src) or visible(raw) or f'선택지 {i+1}'
+ if kind in (2,3) and b>=0:
+  seat=party_target(o,i)
+  if seat or kind!=3 or o.tok_ints[b,2]!=1:
+   src+='  →  '+(seat or tok(b))+' ('+str(int(o.tok_feats[b,0]))+' HP)'
  return {3:'포션 사용 · ',4:'포션 버리기 · ',14:'구입 · '}.get(kind,'')+src+(f'  {f[0]:g} G' if kind==14 else '')
 STAT_INK={'피해':'#efbd88','방어':'#8cccf2','손실':'#f39d9d'}
 PROBABILITY_INK='#c3b9ef'
@@ -55,6 +114,8 @@ def percent(prob):
 
 def analyze(m,frame,feedback=None):
  o=C.parse(frame)
+ coop=(o.extra or {}).get('coop')
+ party=f"{coop['seat']}P/{coop['size']}인" if coop else ''
  t=time.perf_counter()
  ids,p,v=C.infer(m,[o])
  elapsed=(time.perf_counter()-t)*1000
@@ -64,9 +125,17 @@ def analyze(m,frame,feedback=None):
  if not finish:probabilities,adjusted=strategy.guard_priority(o,probabilities)
  first=finish[0] if finish else (int(probabilities.argmax()) if adjusted else ids[0])
  combo=[]
+ reserved=[]
  if not finish:
   probabilities,combo,reason=strategy.combo_priority(o,probabilities,first)
-  if combo:first=combo[0]
+  if not combo:
+   first=int(probabilities.argmax())
+   probabilities,combo,reason=strategy.energy_plan(o,probabilities,first,lambda j:token_name(o,j))
+  if combo:
+   planned=combo
+   probabilities,combo,reason=strategy.draw_priority(o,probabilities,combo,reason)
+   if planned!=combo:reserved=planned
+   first=combo[0]
  free_slot=strategy.potion_to_free_slot(o)
  if free_slot is not None and o.cand_ints[first,0] in (3,4,11):first=free_slot
  branches=strategy.map_branches(o)
@@ -78,11 +147,13 @@ def analyze(m,frame,feedback=None):
  forge=any(strategy.upgrade_hint(o,i) for i in priority)
  stage='재련' if forge else kinds[int(o.decision)]
  tips=[]
+ if o.cand_ints[first,0]==12:tips.extend(event_tips(o,first))
  if finish:
   tips.append(f'이번 턴 마무리 예상 · {len(finish)}장  /  '+desc(o,first))
  if combo:
   pair=' → '.join(token_name(o,o.cand_ints[i,1]) for i in combo)
   tips.append(f'{pair} · {reason}')
+  if reserved:tips.append('뽑은 뒤 재평가 · '+' → '.join(token_name(o,o.cand_ints[i,1]) for i in reserved))
  if forge:tips.append('강화 추천 · '+desc(o,first))
  if routes:tips.extend(routes[1])
  elif route>=0:tips.append('추천 경로  →  '+desc(o,route))
@@ -93,8 +164,17 @@ def analyze(m,frame,feedback=None):
  for i in ([] if routes else priority):
   f=o.cand_feats[i]
   detail=''
-  if forge:
+  if o.cand_ints[i,0]==12:
+   detail=event_option(o,i)[1]
+  elif forge:
    detail=strategy.upgrade_hint(o,i)
+  elif coop and party_target(o,i) not in ('','나'):
+   support=coop['block'].get(str(i))
+   target=int(o.cand_ints[i,2])
+   current=o.tok_feats[target,2]
+   detail=f'아군 방어 {current:g}'
+   if support:detail+=f' → {current+support:g} 예상'
+   detail+='   ·   대상 변경 후 재평가' if f[8] else f'   ·   내 예상 손실 {f[10]:g} HP'
   elif o.decision==1 and o.cand_ints[i,0]==3:
    src=o.cand_ints[i,1]
    values=strategy.catalog().get(o.tok_ints[src,1],{}).get('vars',{})
@@ -103,9 +183,16 @@ def analyze(m,frame,feedback=None):
    else:detail='포션 사용 후 선택지 재평가'
   elif combo and i==first:
    cost=sum(int(o.tok_feats[o.cand_ints[j,1],0]) for j in combo)
-   detail=f'연계 비용 {cost}/{int(o.tok_feats[0,6])}   이 카드만 쓰면 손실 {f[10]:g} HP'
+   if len(combo)==1:
+    detail=f'비용 {cost}/{int(o.tok_feats[0,6])} · 사용 후 다시 계산'
+   else:
+    stars=sum(max(0,int(o.tok_feats[o.cand_ints[j,1],2])) for j in combo)
+    extra=f' · 별 {stars}' if stars else ''
+    detail=f'연계 비용 {cost}/{int(o.tok_feats[0,6])}{extra}   이 카드만 쓰면 손실 {f[10]:g} HP'
   elif o.decision==1:
    detail=f'직접 피해 {f[6]:g}   방어 {f[8]:g}   턴 종료 시 손실 {f[10]:g} HP'
+   if o.cand_ints[i,0]==2 and f[4]<=0 and f[6]<=0 and VOC[o.tok_ints[o.cand_ints[i,1],1]]=='CARD.BODY_SLAM':
+    detail='현재 피해 0 · 방어를 먼저 쌓은 뒤 재평가'
    if f[7]>0:detail+='   · 처치 예상'
   elif o.decision==3:
    kind,source=map(int,o.cand_ints[i,:2])
@@ -114,8 +201,9 @@ def analyze(m,frame,feedback=None):
     if card:detail=' · '.join(sorted(strategy.role(card)))
    elif kind==8 and desc(o,i)==LOC['SKIP']:
     detail=f'현재 덱 {int(o.tok_feats[0,12])}장 유지'
-  ranked.append((desc(o,i),float(probabilities[i]),detail))
- if o.in_combat:
+  weight=None if o.num_actions==1 and o.cand_ints[i,0]==11 else float(probabilities[i])
+  ranked.append((desc(o,i),weight,detail))
+ if o.decision==1:
   grouped={}
   for i,row in zip(priority,ranked):
    kind,source,target,*_=o.cand_ints[i]
@@ -127,17 +215,19 @@ def analyze(m,frame,feedback=None):
  g=o.tok_feats[0]
  deck=int(g[12])
  head=f'{o.act+1}막   {o.floor}층    HP {o.hp}/{o.max_hp}    '+(f'에너지 {g[6]:g}' if o.in_combat else f'{o.gold} G    덱 {deck}장')
+ if party:head=party+'   '+head
  detail=f'상태 가치 {v[0]:+.2f}   ·   {elapsed:.0f} ms   ·   어휘 밖 {o.header[14]}'
  if tips:detail='\n'.join(tips)+'\n'+detail
- if o.in_combat:detail+='\n동일 행동 비중 합계 · '+('마무리 수 우선' if finish else '연계 순서 반영' if combo else '개별 행동 기준')
+ if o.in_combat and not routes:detail+='\n동일 행동 비중 합계 · '+('마무리 수 우선' if finish else '연계 순서 반영' if combo else '개별 행동 기준')
  if o.decision==3:
   skip=sum(float(p[0,i]) for i in range(o.num_actions) if o.cand_ints[i,0]==8)
   detail+=f'\n카드 외 선택 합계 {skip:.1%}   ·   현재 덱 {deck}장'
  order,threat=(finish or combo,'') if finish or combo else strategy.sequence(o,first)
  if feedback is not None:
-  feedback.update(order=order,mapChoice=route,estimate=panel.estimate(o,v[0],feedback['sha']))
+  estimate='협동 · 내 행동 기준' if coop else panel.estimate(o,v[0],feedback['sha'])
+  feedback.update(order=order,mapChoice=route,estimate=estimate)
   feedback['panel']={
-   'stage':stage,'tips':tips,
+   'stage':stage,'party':party,'tips':tips,
    'rows':[{'name':name,'probability':percent(prob),'hint':hint,'spans':hint_spans(hint)}
            for name,prob,hint in ranked[:7 if routes else 5]],
    'plays':[desc(o,i) for i in order] if len(order)>1 else []

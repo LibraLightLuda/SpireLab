@@ -40,6 +40,7 @@
 !/mod/
 /mod/*
 !/mod/Bridge.cs
+!/mod/ActionMarks.cs
 !/mod/AdvicePanel.cs
 !/mod/AnalysisHost.cs
 !/mod/SaveRouting.cs
@@ -56,3 +57,7 @@
 /third-party/AlphaDefect/*
 !/third-party/AlphaDefect/LICENSE
 !/third-party/AlphaDefect/NOTICE.md
+
+!/pathcheck/card-audit.py
+
+!/guides/card-priority.csv

@@ -1,0 +1,604 @@
+﻿카드 ID,카드명,종류,기본 에너지,기본 별,개별 순서 보정 조건
+ABRASIVE,연마,Power,3,0,방어 전
+ABUNDANCE,풍요,Skill,1,0,기본 정책 및 공통 규칙
+ACCELERANT,촉진제,Power,1,0,기본 정책 및 공통 규칙
+ACCURACY,정밀,Power,1,0,단도 전
+ACROBATICS,곡예,Skill,1,0,연계 비용 확보 후 드로우
+ADAPTIVE_STRIKE,적응형 타격,Attack,2,0,기본 정책 및 공통 규칙
+ADRENALINE,아드레날린,Skill,0,0,연계 비용 확보 후 드로우 / 에너지 확보
+AFTERIMAGE,잔상,Power,1,0,카드 사용 전
+AFTERLIFE,내세,Skill,1,0,기본 정책 및 공통 규칙
+AGGRESSION,공격성,Power,1,0,기본 정책 및 공통 규칙
+ALCHEMIZE,연금,Skill,1,0,기본 정책 및 공통 규칙
+ALIGNMENT,정렬,Skill,0,2,에너지 확보
+ALL_FOR_ONE,하나를 위한 모두,Attack,2,0,기본 정책 및 공통 규칙
+ANGER,분노,Attack,0,0,기본 정책 및 공통 규칙
+ANOINTED,임명,Skill,1,0,기본 정책 및 공통 규칙
+ANTICIPATE,예측,Skill,0,0,방어 전
+APOTHEOSIS,신성,Skill,2,0,기본 정책 및 공통 규칙
+APPARITION,영체화,Skill,1,0,기본 정책 및 공통 규칙
+ARMAMENTS,전투장비,Skill,1,0,기본 정책 및 공통 규칙
+ARSENAL,무기고,Power,1,0,단도 생성 전
+ASCENDERS_BANE,등반자의 골칫거리,Curse,—,0,기본 정책 및 공통 규칙
+ASHEN_STRIKE,잿빛 타격,Attack,1,0,기본 정책 및 공통 규칙
+ASSASSINATE,암살,Attack,0,0,대상 방어·취약
+ASTRAL_PULSE,별의 파동,Attack,0,3,기본 정책 및 공통 규칙
+AUTOMATION,자동화,Power,1,0,기본 정책 및 공통 규칙
+BACKFLIP,공중제비,Skill,1,0,연계 비용 확보 후 드로우
+BACKSTAB,배신,Attack,0,0,기본 정책 및 공통 규칙
+BAD_LUCK,불운,Curse,—,0,기본 정책 및 공통 규칙
+BALL_LIGHTNING,번개 구체,Attack,1,0,기본 정책 및 공통 규칙
+BANSHEES_CRY,밴시의 외침,Attack,9,0,기본 정책 및 공통 규칙
+BARRAGE,일제 사격,Attack,1,0,기본 정책 및 공통 규칙
+BARRICADE,바리케이드,Power,3,0,방어 전 / 안전한 턴 · 남는 방어 유지
+BASH,강타,Attack,2,0,대상 방어·취약
+BATTLE_TRANCE,전투 최면,Skill,0,0,연계 비용 확보 후 드로우
+BEACON_OF_HOPE,희망의 등불,Power,2,0,기본 정책 및 공통 규칙
+BEAM_CELL,레이저 포인터,Attack,0,0,대상 방어·취약
+BEAT_DOWN,두들겨 패기,Skill,3,0,기본 정책 및 공통 규칙
+BEAT_INTO_SHAPE,재성형,Attack,1,0,공격 후
+BECKON,유인,Status,1,0,기본 정책 및 공통 규칙
+BEGONE,물렀거라!,Skill,1,0,기본 정책 및 공통 규칙
+BELIEVE_IN_YOU,너만 믿는다,Skill,0,0,기본 정책 및 공통 규칙
+BIASED_COGNITION,인지 편향,Power,1,0,기본 정책 및 공통 규칙
+BIG_BANG,빅뱅,Skill,0,0,연계 비용 확보 후 드로우 / 에너지 확보
+BLACK_HOLE,블랙홀,Power,1,0,기본 정책 및 공통 규칙
+BLADE_DANCE,검무,Skill,1,0,기본 정책 및 공통 규칙
+BLADE_OF_INK,잉크 칼날,Skill,1,0,기본 정책 및 공통 규칙
+BLADE_SYMPHONY,칼날 교향곡,Skill,2,0,기본 정책 및 공통 규칙
+BLAZE,맹화,Skill,2,0,기본 정책 및 공통 규칙
+BLIGHT_STRIKE,역병 타격,Attack,1,0,기본 정책 및 공통 규칙
+BLOODLETTING,사혈,Skill,0,0,기본 정책 및 공통 규칙
+BLOOD_WALL,피의 벽,Skill,2,0,기본 정책 및 공통 규칙
+BLUDGEON,몽둥이질,Attack,3,0,기본 정책 및 공통 규칙
+BLUR,흐릿함,Skill,1,0,기본 정책 및 공통 규칙
+BODYGUARD,호위,Skill,1,0,기본 정책 및 공통 규칙
+BODY_SLAM,몸통 박치기,Attack,1,0,방어 후
+BOLAS,사냥돌,Attack,0,0,기본 정책 및 공통 규칙
+BOMBARDMENT,포격,Attack,3,0,기본 정책 및 공통 규칙
+BONE_SHARDS,뼛조각,Attack,1,0,기본 정책 및 공통 규칙
+BOOST_AWAY,가속 이탈,Skill,0,0,기본 정책 및 공통 규칙
+BOOT_SEQUENCE,부팅 과정,Skill,0,0,기본 정책 및 공통 규칙
+BORROWED_TIME,연명,Skill,1,0,기본 정책 및 공통 규칙
+BOUNCING_FLASK,탄성 플라스크,Skill,2,0,기본 정책 및 공통 규칙
+BRAND,낙인,Skill,0,0,기본 정책 및 공통 규칙
+BREAK,박살,Attack,1,0,대상 방어·취약
+BREAKTHROUGH,정면 돌파,Attack,1,0,기본 정책 및 공통 규칙
+BRIGHTEST_FLAME,찬란한 불꽃,Skill,0,0,기본 정책 및 공통 규칙
+BUBBLE_BUBBLE,차오르는 독,Skill,1,0,기본 정책 및 공통 규칙
+BUFFER,버퍼,Power,2,0,기본 정책 및 공통 규칙
+BULK_UP,증강,Power,2,0,기본 정책 및 공통 규칙
+BULLET_TIME,불릿 타임,Skill,3,0,기본 정책 및 공통 규칙
+BULLY,협박,Attack,0,0,기본 정책 및 공통 규칙
+BULWARK,보루,Skill,2,0,기본 정책 및 공통 규칙
+BUNDLE_OF_JOY,기쁨의 선물,Skill,1,0,기본 정책 및 공통 규칙
+BURN,화상,Status,—,0,기본 정책 및 공통 규칙
+BURNING_PACT,불타는 조약,Skill,1,0,기본 정책 및 공통 규칙
+BURST,폭주,Skill,1,0,스킬 전
+BURY,매장,Attack,4,0,기본 정책 및 공통 규칙
+BYRDONIS_EGG,섀도니스 알,Quest,—,0,기본 정책 및 공통 규칙
+BYRD_SWOOP,섀 급습,Attack,0,0,기본 정책 및 공통 규칙
+CACOPHONY,불협화음,Power,2,0,기본 정책 및 공통 규칙
+CALAMITY,재앙,Power,3,0,공격 전 / 안전한 턴 · 공격마다 추가 카드
+CALCIFY,석회화,Power,1,0,골골이 공격 전
+CALCULATED_GAMBLE,계산된 도박,Skill,0,0,기본 정책 및 공통 규칙
+CALL_OF_THE_VOID,공허의 부름,Power,1,0,기본 정책 및 공통 규칙
+CALTROPS,마름쇠,Power,1,0,기본 정책 및 공통 규칙
+CAPACITOR,축전기,Power,1,0,기본 정책 및 공통 규칙
+CAPTURE_SPIRIT,혼령 포획,Skill,1,0,기본 정책 및 공통 규칙
+CASCADE,연쇄,Skill,X,0,기본 정책 및 공통 규칙
+CATASTROPHE,재난,Skill,2,0,기본 정책 및 공통 규칙
+CELESTIAL_MIGHT,천상의 권능,Attack,2,0,기본 정책 및 공통 규칙
+CHAOS,혼돈,Skill,1,0,기본 정책 및 공통 규칙
+CHARGE,돌격!!,Skill,1,0,기본 정책 및 공통 규칙
+CHARGE_BATTERY,배터리 충전,Skill,1,0,기본 정책 및 공통 규칙
+CHILD_OF_THE_STARS,별의 아이,Power,1,0,기본 정책 및 공통 규칙
+CHILL,오한,Skill,0,0,기본 정책 및 공통 규칙
+CINDER,잿불,Attack,2,0,기본 정책 및 공통 규칙
+CLASH,격돌,Attack,0,0,기본 정책 및 공통 규칙
+CLAW,후벼 파기,Attack,0,0,기본 정책 및 공통 규칙
+CLEANSE,정화,Skill,1,0,기본 정책 및 공통 규칙
+CLOAK_AND_DAGGER,망토와 단검,Skill,1,0,기본 정책 및 공통 규칙
+CLOAK_OF_STARS,별의 망토,Skill,0,1,기본 정책 및 공통 규칙
+CLUMSY,서투름,Curse,—,0,기본 정책 및 공통 규칙
+COLD_SNAP,꽃샘추위,Attack,1,0,기본 정책 및 공통 규칙
+COLLISION_COURSE,불가피한 충돌,Attack,0,0,기본 정책 및 공통 규칙
+COLOSSUS,거상,Skill,1,0,기본 정책 및 공통 규칙
+COMET,혜성,Attack,0,5,대상 방어·취약
+COMPACT,압축,Skill,1,0,기본 정책 및 공통 규칙
+COMPILE_DRIVER,컴파일 드라이버,Attack,1,0,기본 정책 및 공통 규칙
+CONCOCT,조제,Skill,0,0,기본 정책 및 공통 규칙
+CONFLAGRATION,대화재,Attack,1,0,기본 정책 및 공통 규칙
+CONQUEROR,정복자,Skill,1,0,군주의 칼날 전
+CONSTELLATION,별자리,Skill,0,2,기본 정책 및 공통 규칙
+CONSUMING_SHADOW,그림자 소모,Power,2,0,기본 정책 및 공통 규칙
+CONVERGENCE,수렴,Skill,1,0,기본 정책 및 공통 규칙
+COOLANT,냉각재,Power,1,0,기본 정책 및 공통 규칙
+COOLHEADED,냉정함,Skill,1,0,연계 비용 확보 후 드로우
+COORDINATE,협력,Skill,1,0,기본 정책 및 공통 규칙
+CORROSIVE_WAVE,부식성 파도,Skill,1,0,기본 정책 및 공통 규칙
+CORRUPTION,타락,Power,3,0,스킬 전
+COSMIC_INDIFFERENCE,우주적 무관심,Skill,1,0,기본 정책 및 공통 규칙
+COUNTDOWN,카운트다운,Power,1,0,기본 정책 및 공통 규칙
+CRASH_LANDING,불시착,Attack,1,0,기본 정책 및 공통 규칙
+CREATIVE_AI,창의적인 인공지능,Power,3,0,안전한 턴 · 매 턴 파워 생성
+CRESCENT_SPEAR,초승달 창,Attack,1,1,기본 정책 및 공통 규칙
+CRIMSON_MANTLE,핏빛 망토,Power,1,0,기본 정책 및 공통 규칙
+CRUELTY,악랄함,Power,1,0,기본 정책 및 공통 규칙
+CRUSH_UNDER,지면 파쇄,Attack,1,0,기본 정책 및 공통 규칙
+CURSE_OF_THE_BELL,방울의 저주,Curse,—,0,기본 정책 및 공통 규칙
+DAGGER_SPRAY,단검 분사,Attack,1,0,기본 정책 및 공통 규칙
+DAGGER_THROW,단검 투척,Attack,1,0,연계 비용 확보 후 드로우
+DANSE_MACABRE,죽음의 무도,Power,1,0,카드 사용 전
+DARKNESS,어둠,Skill,1,0,기본 정책 및 공통 규칙
+DARK_EMBRACE,어둠의 포옹,Power,2,0,소멸 전
+DARK_SHACKLES,어둠의 족쇄,Skill,0,0,기본 정책 및 공통 규칙
+DASH,돌진,Attack,2,0,기본 정책 및 공통 규칙
+DAZED,어지러움,Status,—,0,기본 정책 및 공통 규칙
+DEADLY_POISON,맹독,Skill,1,0,기본 정책 및 공통 규칙
+DEATHBRINGER,죽음 인도자,Skill,2,0,기본 정책 및 공통 규칙
+DEATHS_DOOR,죽음의 문턱,Skill,1,0,기본 정책 및 공통 규칙
+DEATH_MARCH,죽음의 행진,Attack,1,0,기본 정책 및 공통 규칙
+DEBILITATE,쇠락,Attack,1,0,기본 정책 및 공통 규칙
+DEBRIS,잔해,Status,1,0,기본 정책 및 공통 규칙
+DEBT,빚,Curse,—,0,기본 정책 및 공통 규칙
+DECAY,부패,Curse,—,0,기본 정책 및 공통 규칙
+DECISIONS_DECISIONS,어려운 결정,Skill,0,6,기본 정책 및 공통 규칙
+DEFEND_DEFECT,수비,Skill,1,0,기본 정책 및 공통 규칙
+DEFEND_IRONCLAD,수비,Skill,1,0,기본 정책 및 공통 규칙
+DEFEND_NECROBINDER,수비,Skill,1,0,기본 정책 및 공통 규칙
+DEFEND_REGENT,수비,Skill,1,0,기본 정책 및 공통 규칙
+DEFEND_SILENT,수비,Skill,1,0,기본 정책 및 공통 규칙
+DEFILE,모독,Attack,1,0,기본 정책 및 공통 규칙
+DEFLECT,튕겨내기,Skill,0,0,기본 정책 및 공통 규칙
+DEFRAGMENT,조각모음,Power,1,0,기본 정책 및 공통 규칙
+DEFY,반항,Skill,1,0,기본 정책 및 공통 규칙
+DELAY,지연,Skill,2,0,기본 정책 및 공통 규칙
+DEMESNE,권역,Power,3,0,안전한 턴 · 매 턴 에너지와 드로우
+DEMONIC_SHIELD,악마의 방패,Skill,0,0,기본 정책 및 공통 규칙
+DEMON_FORM,악마의 형상,Power,3,0,안전한 턴 · 매 턴 힘 증가
+DEPRECATED_CARD,구식 카드,Status,0,0,기본 정책 및 공통 규칙
+DEVASTATE,초토화,Attack,1,4,기본 정책 및 공통 규칙
+DEVOUR_LIFE,생명 삼키기,Power,1,0,영혼 전
+DIRGE,장송가,Skill,X,0,기본 정책 및 공통 규칙
+DISCOVERY,발견,Skill,1,0,기본 정책 및 공통 규칙
+DISINTEGRATION,분해,Status,—,0,기본 정책 및 공통 규칙
+DISMANTLE,해체,Attack,1,0,기본 정책 및 공통 규칙
+DISTRACTION,방해,Skill,1,0,기본 정책 및 공통 규칙
+DODGE_AND_ROLL,구르기,Skill,1,0,기본 정책 및 공통 규칙
+DOMINATE,제압,Skill,1,0,대상 방어·취약
+DOUBLE_ENERGY,에너자이저,Skill,1,0,기본 정책 및 공통 규칙
+DOUBT,의심,Curse,—,0,기본 정책 및 공통 규칙
+DOWSING,다우징,Quest,—,0,기본 정책 및 공통 규칙
+DRAIN_POWER,기력 흡수,Attack,1,0,기본 정책 및 공통 규칙
+DRAMATIC_ENTRANCE,극적인 입장,Attack,0,0,기본 정책 및 공통 규칙
+DREDGE,추출,Skill,1,0,기본 정책 및 공통 규칙
+DRUM_OF_BATTLE,전투의 북소리,Skill,1,0,연계 비용 확보 후 드로우
+DUALCAST,이중 시전,Skill,1,0,기본 정책 및 공통 규칙
+DUAL_WIELD,이도류,Skill,1,0,기본 정책 및 공통 규칙
+DYING_STAR,죽어가는 별,Attack,1,3,기본 정책 및 공통 규칙
+ECHOING_SLASH,메아리 참격,Attack,1,0,기본 정책 및 공통 규칙
+ECHO_FORM,메아리의 형상,Power,3,0,안전한 턴 · 매 턴 첫 카드 재사용
+EIDOLON,허상,Skill,2,0,기본 정책 및 공통 규칙
+END_OF_DAYS,종말의 날,Skill,3,0,기본 정책 및 공통 규칙
+ENERGY_SURGE,에너지 폭주,Skill,1,0,기본 정책 및 공통 규칙
+ENFEEBLING_TOUCH,쇠약의 손길,Skill,1,0,기본 정책 및 공통 규칙
+ENLIGHTENMENT,계몽,Skill,0,0,기본 정책 및 공통 규칙
+ENTHRALLED,매료됨,Curse,2,0,기본 정책 및 공통 규칙
+ENTRENCH,참호,Skill,2,0,기본 정책 및 공통 규칙
+ENTROPY,엔트로피,Power,1,0,기본 정책 및 공통 규칙
+ENVENOM,독 바르기,Power,2,0,공격 전
+EQUILIBRIUM,평형,Skill,2,0,기본 정책 및 공통 규칙
+ERADICATE,척결,Attack,X,0,기본 정책 및 공통 규칙
+ESCAPE_PLAN,탈출구,Skill,0,0,연계 비용 확보 후 드로우
+ETERNAL_ARMOR,영원의 갑옷,Power,3,0,안전한 턴 · 판금으로 후속 방어
+EVIL_EYE,악마의 눈,Skill,1,0,소멸 후
+EXPECT_A_FIGHT,싸움 준비,Skill,3,0,기본 정책 및 공통 규칙
+EXPERTISE,전문성,Skill,1,0,연계 비용 확보 후 드로우
+EXPOSE,들춰내기,Skill,0,0,대상 방어·취약
+EXTERMINATE,박멸,Attack,1,0,기본 정책 및 공통 규칙
+FADE,희미해지기,Skill,0,0,기본 정책 및 공통 규칙
+FALLING_STAR,별똥별,Attack,0,2,대상 방어·취약
+FAN_OF_KNIVES,칼날 부채,Power,2,0,여러 적에게 단도 사용 전
+FASTEN,고정시키기,Power,1,0,기본 정책 및 공통 규칙
+FEAR,두려움,Attack,1,0,대상 방어·취약
+FEED,포식,Attack,1,0,기본 정책 및 공통 규칙
+FEEDING_FRENZY,광란의 포식,Skill,0,0,공격 전
+FEEL_NO_PAIN,무감각,Power,1,0,소멸 전
+FERAL,야성,Power,2,0,0비용 공격 전
+FETCH,회수,Attack,0,0,기본 정책 및 공통 규칙
+FIEND_FIRE,지옥불,Attack,2,0,기본 정책 및 공통 규칙
+FIGHT_ME,덤벼라!,Attack,2,0,기본 정책 및 공통 규칙
+FIGHT_THROUGH,강행 돌파,Skill,1,0,기본 정책 및 공통 규칙
+FINESSE,능숙,Skill,0,0,연계 비용 확보 후 드로우
+FINISHER,마무리,Attack,1,0,공격 후
+FISTICUFFS,주먹다짐,Attack,1,0,기본 정책 및 공통 규칙
+FLAK_CANNON,대공포,Attack,2,0,기본 정책 및 공통 규칙
+FLAME_BARRIER,화염 장벽,Skill,2,0,기본 정책 및 공통 규칙
+FLANKING,측면 공격,Skill,2,0,기본 정책 및 공통 규칙
+FLASH_OF_STEEL,강철의 섬광,Attack,0,0,연계 비용 확보 후 드로우
+FLATTEN,땅고르기,Attack,2,0,기본 정책 및 공통 규칙
+FLECHETTES,프레췌,Attack,1,0,기본 정책 및 공통 규칙
+FLICK_FLACK,재주넘기,Attack,1,0,기본 정책 및 공통 규칙
+FOCUSED_STRIKE,밀집 타격,Attack,1,0,기본 정책 및 공통 규칙
+FOLLY,어리석음,Curse,—,0,기본 정책 및 공통 규칙
+FOOTWORK,발놀림,Power,1,0,방어 전
+FORBIDDEN_GRIMOIRE,금지된 마도서,Power,2,0,기본 정책 및 공통 규칙
+FOREGONE_CONCLUSION,필연적인 결과,Skill,1,0,기본 정책 및 공통 규칙
+FORGOTTEN_RITUAL,잊힌 의식,Skill,1,0,기본 정책 및 공통 규칙
+FRANTIC_ESCAPE,필사적인 도주,Status,1,0,기본 정책 및 공통 규칙
+FRIENDSHIP,우정,Power,1,0,기본 정책 및 공통 규칙
+FTL,FTL,Attack,0,0,기본 정책 및 공통 규칙
+FUEL,연료,Skill,0,0,에너지 확보
+FURNACE,용광로,Power,1,0,기본 정책 및 공통 규칙
+FUSION,융합,Skill,1,0,기본 정책 및 공통 규칙
+GAMMA_BLAST,감마 세례,Attack,0,3,대상 방어·취약
+GANG_UP,집단 공격,Attack,1,0,기본 정책 및 공통 규칙
+GATHER_LIGHT,빛 거두기,Skill,1,0,기본 정책 및 공통 규칙
+GENESIS,창세,Power,2,0,안전한 턴 · 매 턴 별 획득
+GENETIC_ALGORITHM,유전 알고리즘,Skill,1,0,기본 정책 및 공통 규칙
+GIANT_ROCK,거대한 바위,Attack,1,0,기본 정책 및 공통 규칙
+GLACIER,빙하,Skill,2,0,기본 정책 및 공통 규칙
+GLASSWORK,유리 공예,Skill,1,0,기본 정책 및 공통 규칙
+GLIMMER,희미한 빛,Skill,1,0,기본 정책 및 공통 규칙
+GLIMPSE_BEYOND,경계 엿보기,Skill,1,0,기본 정책 및 공통 규칙
+GLITTERSTREAM,빛의 흐름,Skill,2,0,기본 정책 및 공통 규칙
+GLOW,광채,Skill,1,0,연계 비용 확보 후 드로우
+GOLD_AXE,황금 도끼,Attack,1,0,기본 정책 및 공통 규칙
+GO_FOR_THE_EYES,눈 할퀴기,Attack,0,0,기본 정책 및 공통 규칙
+GRAND_FINALE,대단원의 막,Attack,0,0,기본 정책 및 공통 규칙
+GRAVEBLAST,무덤 폭발,Attack,1,0,기본 정책 및 공통 규칙
+GRAVE_WARDEN,무덤지기,Skill,1,0,기본 정책 및 공통 규칙
+GREED,탐욕,Curse,—,0,기본 정책 및 공통 규칙
+GUARDS,막아라!!!,Skill,2,0,기본 정책 및 공통 규칙
+GUIDING_STAR,길잡이별,Attack,1,1,기본 정책 및 공통 규칙
+GUILTY,죄책감,Curse,—,0,기본 정책 및 공통 규칙
+GUNK_UP,틀어막기,Attack,1,0,기본 정책 및 공통 규칙
+HAILSTORM,우박 폭풍,Power,1,0,기본 정책 및 공통 규칙
+HAMMER_TIME,망치질 시간,Power,2,0,기본 정책 및 공통 규칙
+HAND_OF_GREED,탐욕의 손,Attack,2,0,기본 정책 및 공통 규칙
+HAND_TRICK,손기술,Skill,1,0,기본 정책 및 공통 규칙
+HANG,매달기,Attack,1,0,기본 정책 및 공통 규칙
+HAUNT,출몰,Power,1,0,영혼 전
+HAVOC,파괴,Skill,1,0,기본 정책 및 공통 규칙
+HAZE,아지랑이,Skill,2,0,기본 정책 및 공통 규칙
+HEADBUTT,박치기,Attack,1,0,기본 정책 및 공통 규칙
+HEAVENLY_DRILL,천원돌파,Attack,X,0,기본 정책 및 공통 규칙
+HEGEMONY,패권,Attack,2,0,기본 정책 및 공통 규칙
+HEIRLOOM_HAMMER,선조의 망치,Attack,2,0,기본 정책 및 공통 규칙
+HELIX_DRILL,나선 관통,Attack,0,0,기본 정책 및 공통 규칙
+HELLO_WORLD,Hello World,Power,1,0,기본 정책 및 공통 규칙
+HELLRAISER,지옥검무,Power,2,0,기본 정책 및 공통 규칙
+HEMOKINESIS,혈류,Attack,1,0,기본 정책 및 공통 규칙
+HIBERNATE,동면,Skill,2,0,기본 정책 및 공통 규칙
+HIDDEN_CACHE,비밀 상자,Skill,1,0,기본 정책 및 공통 규칙
+HIDDEN_DAGGERS,숨겨진 단검,Skill,0,0,기본 정책 및 공통 규칙
+HIDDEN_GEM,숨겨진 보석,Skill,1,0,기본 정책 및 공통 규칙
+HIGH_FIVE,하이파이브,Attack,2,0,대상 방어·취약
+HOLOGRAM,홀로그램,Skill,1,0,기본 정책 및 공통 규칙
+HOTFIX,핫픽스,Skill,0,0,기본 정책 및 공통 규칙
+HOWL_FROM_BEYOND,저편의 울음소리,Attack,3,0,기본 정책 및 공통 규칙
+HUDDLE_UP,똘똘 뭉치기,Skill,1,0,연계 비용 확보 후 드로우
+HYPERBEAM,파괴광선,Attack,2,0,기본 정책 및 공통 규칙
+ICE_LANCE,얼음 창,Attack,3,0,기본 정책 및 공통 규칙
+IGNITION,점화,Skill,1,0,기본 정책 및 공통 규칙
+IMITATION_LEARNING,모방 학습,Skill,1,0,기본 정책 및 공통 규칙
+IMPATIENCE,성급함,Skill,0,0,기본 정책 및 공통 규칙
+IMPERVIOUS,무적,Skill,2,0,기본 정책 및 공통 규칙
+INFECTION,감염,Status,—,0,기본 정책 및 공통 규칙
+INFERNAL_BLADE,지옥검,Skill,1,0,기본 정책 및 공통 규칙
+INFERNO,불바다,Power,1,0,체력 소모 전
+INFINITE_BLADES,무한의 검날,Power,1,0,기본 정책 및 공통 규칙
+INFLAME,발화,Power,1,0,공격 전
+INJURY,상처,Curse,—,0,기본 정책 및 공통 규칙
+INTERCEPT,가로막기,Skill,1,0,기본 정책 및 공통 규칙
+INVOKE,부름,Skill,1,0,기본 정책 및 공통 규칙
+IRON_WAVE,철의 파동,Attack,1,0,기본 정책 및 공통 규칙
+ITERATION,순회,Power,1,0,기본 정책 및 공통 규칙
+I_AM_INVINCIBLE,나는 무적이다,Skill,1,0,기본 정책 및 공통 규칙
+JACKPOT,잭팟,Attack,3,0,기본 정책 및 공통 규칙
+JACK_OF_ALL_TRADES,팔방미인,Skill,0,0,기본 정책 및 공통 규칙
+JUGGERNAUT,절대적인 힘,Power,2,0,방어 전
+JUGGLING,저글링,Power,1,0,기본 정책 및 공통 규칙
+KINGLY_KICK,왕의 발차기,Attack,4,0,기본 정책 및 공통 규칙
+KINGLY_PUNCH,왕의 주먹,Attack,1,0,기본 정책 및 공통 규칙
+KNIFE_TRAP,칼날 함정,Skill,2,0,기본 정책 및 공통 규칙
+KNOCKDOWN,때려눕히기,Attack,3,0,기본 정책 및 공통 규칙
+KNOCKOUT_BLOW,필사의 일격,Attack,3,0,기본 정책 및 공통 규칙
+KNOW_THY_PLACE,네 주제를 알라,Skill,0,0,대상 방어·취약
+LANTERN_KEY,랜턴 열쇠,Quest,—,0,기본 정책 및 공통 규칙
+LARGESSE,하사,Skill,0,0,기본 정책 및 공통 규칙
+LEADING_STRIKE,선제 타격,Attack,1,0,기본 정책 및 공통 규칙
+LEAP,도약,Skill,1,0,기본 정책 및 공통 규칙
+LEGION_OF_BONE,해골 군단,Skill,2,0,기본 정책 및 공통 규칙
+LEG_SWEEP,다리 걸기,Skill,2,0,기본 정책 및 공통 규칙
+LETHALITY,치사성,Power,1,0,기본 정책 및 공통 규칙
+LIFT,부양,Skill,1,0,기본 정책 및 공통 규칙
+LIGHTNING_ROD,피뢰침,Skill,1,0,기본 정책 및 공통 규칙
+LOOP,반복,Power,1,0,기본 정책 및 공통 규칙
+LUMINESCE,발광,Skill,0,0,에너지 확보
+LUNAR_BLAST,달의 세례,Attack,0,0,기본 정책 및 공통 규칙
+MACHINE_LEARNING,기계학습,Power,1,0,기본 정책 및 공통 규칙
+MAD_SCIENCE,괴짜 과학,None,1,0,기본 정책 및 공통 규칙
+MAKE_IT_SO,그렇게 하라,Attack,0,0,기본 정책 및 공통 규칙
+MALAISE,불쾌,Skill,X,0,기본 정책 및 공통 규칙
+MANGLE,난도질,Attack,3,0,기본 정책 및 공통 규칙
+MANIFEST_AUTHORITY,권위 행사,Skill,1,0,기본 정책 및 공통 규칙
+MASTER_OF_STRATEGY,전략의 천재,Skill,0,0,연계 비용 확보 후 드로우
+MASTER_PLANNER,설계의 대가,Power,2,0,스킬 전
+MAUL,할퀴기,Attack,1,0,기본 정책 및 공통 규칙
+MAYHEM,대혼란,Power,2,0,기본 정책 및 공통 규칙
+MELANCHOLY,비애,Skill,3,0,기본 정책 및 공통 규칙
+MEMENTO_MORI,메멘토 모리,Attack,1,0,기본 정책 및 공통 규칙
+METAMORPHOSIS,탈바꿈,Skill,2,0,기본 정책 및 공통 규칙
+METEOR_SHOWER,유성우,Attack,0,2,대상 방어·취약
+METEOR_STRIKE,유성 타격,Attack,5,0,기본 정책 및 공통 규칙
+MIDNIGHT,심야,Attack,12,0,기본 정책 및 공통 규칙
+MIMIC,흉내내기,Skill,1,0,기본 정책 및 공통 규칙
+MIND_BLAST,정신 공격,Attack,1,0,기본 정책 및 공통 규칙
+MIND_ROT,정신 오염,Status,—,0,기본 정책 및 공통 규칙
+MINION_DIVE_BOMB,하수인 투하,Attack,0,0,기본 정책 및 공통 규칙
+MINION_SACRIFICE,하수인 희생,Skill,0,0,기본 정책 및 공통 규칙
+MINION_STRIKE,하수인 타격,Attack,0,0,연계 비용 확보 후 드로우
+MIRAGE,신기루,Skill,1,0,기본 정책 및 공통 규칙
+MISERY,비참함,Attack,0,0,기본 정책 및 공통 규칙
+MOCK_ATTACK_CARD,가짜 공격 카드,Attack,1,0,기본 정책 및 공통 규칙
+MOCK_CURSE_CARD,가짜 저주 카드,Curse,—,0,기본 정책 및 공통 규칙
+MOCK_POWER_CARD,가짜 파워 카드,Power,1,0,기본 정책 및 공통 규칙
+MOCK_QUEST_CARD,가짜 퀘스트 카드,Quest,—,0,기본 정책 및 공통 규칙
+MOCK_SKILL_CARD,가짜 스킬 카드,Skill,1,0,기본 정책 및 공통 규칙
+MOCK_STATUS_CARD,가짜 상태이상 카드,Status,—,0,기본 정책 및 공통 규칙
+MOCK_TURN_END_IN_HAND_RECORDER_CARD,MOCK_TURN_END_IN_HAND_RECORDER_CARD,Skill,1,0,기본 정책 및 공통 규칙
+MODDED,모드 적용,Skill,0,0,기본 정책 및 공통 규칙
+MOLTEN_FIST,녹아내리는 주먹,Attack,1,0,기본 정책 및 공통 규칙
+MOMENTUM_STRIKE,추진 타격,Attack,1,0,기본 정책 및 공통 규칙
+MONARCHS_GAZE,군주의 시선,Power,2,0,공격 전
+MONOLOGUE,독백,Skill,0,0,기본 정책 및 공통 규칙
+MULTI_CAST,다중 시전,Skill,X,0,기본 정책 및 공통 규칙
+MURDER,살해,Attack,3,0,기본 정책 및 공통 규칙
+NECRO_MASTERY,강령의 극의,Power,2,0,기본 정책 및 공통 규칙
+NEGATIVE_PULSE,비관적인 맥박,Skill,1,0,기본 정책 및 공통 규칙
+NEOWS_FURY,니오우의 격분,Attack,1,0,기본 정책 및 공통 규칙
+NEUROSURGE,정신 폭주,Power,0,0,기본 정책 및 공통 규칙
+NEUTRALIZE,무력화,Attack,0,0,기본 정책 및 공통 규칙
+NEUTRON_AEGIS,중성자 방패,Power,1,5,기본 정책 및 공통 규칙
+NIGHTMARE,악몽,Skill,3,0,기본 정책 및 공통 규칙
+NORMALITY,규칙 준수,Curse,—,0,기본 정책 및 공통 규칙
+NOSTALGIA,향수,Power,1,0,기본 정책 및 공통 규칙
+NOT_YET,불굴,Skill,2,0,기본 정책 및 공통 규칙
+NOXIOUS_FUMES,유독 가스,Power,1,0,기본 정책 및 공통 규칙
+NO_ESCAPE,도망칠 수 없다,Skill,1,0,기본 정책 및 공통 규칙
+NULL,Null,Attack,2,0,기본 정책 및 공통 규칙
+OBLIVION,망각,Skill,0,0,카드 사용 전
+OFFERING,제물,Skill,0,0,기본 정책 및 공통 규칙
+OMNISLICE,만물 절단,Attack,0,0,기본 정책 및 공통 규칙
+ONE_FOR_ALL,모두를 위한 하나,Power,1,0,공격 전
+ONE_TWO_PUNCH,원투 펀치,Skill,1,0,공격 전
+ORBIT,궤도,Power,2,0,기본 정책 및 공통 규칙
+OUTBREAK,발병,Skill,3,0,기본 정책 및 공통 규칙
+OUTMANEUVER,압도,Skill,1,0,기본 정책 및 공통 규칙
+OUTRAGE,광분,Attack,0,0,기본 정책 및 공통 규칙
+OVERCLOCK,오버클럭,Skill,0,0,기본 정책 및 공통 규칙
+PACTS_END,조약의 끝,Attack,0,0,기본 정책 및 공통 규칙
+PAGESTORM,서류 폭풍,Power,1,0,기본 정책 및 공통 규칙
+PALE_BLUE_DOT,창백한 푸른 점,Power,1,0,기본 정책 및 공통 규칙
+PANACHE,위풍당당,Power,0,0,기본 정책 및 공통 규칙
+PANIC_BUTTON,비상 단추,Skill,0,0,기본 정책 및 공통 규칙
+PARRY,쳐내기,Power,1,0,군주의 칼날 전
+PARSE,분석,Skill,1,0,연계 비용 확보 후 드로우
+PARTICLE_WALL,입자 벽,Skill,0,2,기본 정책 및 공통 규칙
+PATTER,별무리,Skill,1,0,기본 정책 및 공통 규칙
+PECK,쪼기,Attack,1,0,기본 정책 및 공통 규칙
+PERFECTED_STRIKE,완벽한 타격,Attack,2,0,기본 정책 및 공통 규칙
+PHANTOM_BLADES,환영검,Power,1,0,단도 전
+PHOTON_CUT,광자 베기,Attack,1,0,기본 정책 및 공통 규칙
+PIERCING_WAIL,귀를 찢는 비명,Skill,1,0,기본 정책 및 공통 규칙
+PILLAGE,갈취,Attack,1,0,기본 정책 및 공통 규칙
+PILLAR_OF_CREATION,창조의 기둥,Power,1,0,단도 생성 전
+PINPOINT,정밀 사격,Attack,3,0,기본 정책 및 공통 규칙
+PLOT,구상,Skill,1,0,기본 정책 및 공통 규칙
+POISONED_STAB,독 찌르기,Attack,1,0,기본 정책 및 공통 규칙
+POKE,쑤시기,Attack,0,0,기본 정책 및 공통 규칙
+POMMEL_STRIKE,폼멜 타격,Attack,1,0,연계 비용 확보 후 드로우
+POOR_SLEEP,수면 부족,Curse,—,0,기본 정책 및 공통 규칙
+POUNCE,덮치기,Attack,2,0,스킬 전
+PRECISE_CUT,정밀한 베기,Attack,0,0,기본 정책 및 공통 규칙
+PREDATOR,천적,Attack,2,0,기본 정책 및 공통 규칙
+PREPARED,예비,Skill,0,0,연계 비용 확보 후 드로우
+PREP_TIME,준비 시간,Power,1,0,기본 정책 및 공통 규칙
+PRIMAL_FORCE,원시의 힘,Skill,0,0,기본 정책 및 공통 규칙
+PRODUCTION,생산,Skill,0,0,에너지 확보
+PROLONG,연장,Skill,0,0,기본 정책 및 공통 규칙
+PROPHESIZE,예언,Skill,2,0,기본 정책 및 공통 규칙
+PROTECTOR,파수꾼,Attack,1,0,기본 정책 및 공통 규칙
+PROWESS,기량,Power,1,0,공격 전 / 방어 전
+PULL_AGGRO,시선 유도,Skill,2,0,기본 정책 및 공통 규칙
+PULL_FROM_BELOW,끌어내리기,Attack,1,0,기본 정책 및 공통 규칙
+PURITY,순수,Skill,0,0,기본 정책 및 공통 규칙
+PUTREFY,부식,Skill,1,0,대상 방어·취약
+PYRE,불의 심장,Power,2,0,안전한 턴 · 매 턴 에너지 증가
+QUADCAST,사중 시전,Skill,1,0,기본 정책 및 공통 규칙
+QUASAR,준항성,Skill,0,2,기본 정책 및 공통 규칙
+RADIATE,방출,Attack,0,0,기본 정책 및 공통 규칙
+RAGE,격노,Skill,0,0,공격 전
+RAINBOW,무지개,Skill,2,0,기본 정책 및 공통 규칙
+RALLY,단결,Skill,2,0,기본 정책 및 공통 규칙
+RAMPAGE,광란,Attack,1,0,기본 정책 및 공통 규칙
+RATTLE,덜그럭대기,Attack,1,0,공격 후
+REANIMATE,소생,Skill,3,0,기본 정책 및 공통 규칙
+REAP,수확,Attack,3,0,기본 정책 및 공통 규칙
+REAPER_FORM,사신의 형상,Power,3,0,공격 전 / 안전한 턴 · 공격 피해만큼 종말 부여
+REAVE,강탈,Attack,1,0,기본 정책 및 공통 규칙
+REBOOT,다시 시작,Skill,0,0,기본 정책 및 공통 규칙
+REBOUND,되돌리기,Attack,1,0,기본 정책 및 공통 규칙
+REFINE_BLADE,검날 개선,Skill,1,0,기본 정책 및 공통 규칙
+REFLECT,반사,Skill,1,3,기본 정책 및 공통 규칙
+REFLEX,반사신경,Skill,3,0,기본 정책 및 공통 규칙
+REFRACT,굴절,Attack,3,0,기본 정책 및 공통 규칙
+REGRET,후회,Curse,—,0,기본 정책 및 공통 규칙
+RELAX,안식,Skill,3,0,기본 정책 및 공통 규칙
+REND,쥐어뜯기,Attack,1,0,기본 정책 및 공통 규칙
+RESONANCE,공진,Skill,1,2,기본 정책 및 공통 규칙
+RESTLESSNESS,초조함,Skill,0,0,기본 정책 및 공통 규칙
+RICOCHET,도탄,Attack,2,0,기본 정책 및 공통 규칙
+RIGHT_HAND_HAND,진정한 오른팔,Attack,0,0,기본 정책 및 공통 규칙
+RIP_AND_TEAR,날뛰기,Attack,1,0,기본 정책 및 공통 규칙
+ROCKET_PUNCH,로켓 펀치,Attack,2,0,기본 정책 및 공통 규칙
+ROLLING_BOULDER,굴러가는 바위,Power,3,0,안전한 턴 · 매 턴 광역 피해 증가
+ROYALTIES,로열티,Power,1,0,기본 정책 및 공통 규칙
+ROYAL_GAMBLE,성대한 도박,Skill,0,5,기본 정책 및 공통 규칙
+RUPTURE,파열,Power,1,0,체력 소모 전
+SACRIFICE,희생,Skill,1,0,기본 정책 및 공통 규칙
+SALVO,집중 포화,Attack,1,0,기본 정책 및 공통 규칙
+SCAVENGE,포집,Skill,1,0,기본 정책 및 공통 규칙
+SCOURGE,징벌,Skill,1,0,연계 비용 확보 후 드로우
+SCRAPE,긁어내기,Attack,1,0,기본 정책 및 공통 규칙
+SCRAWL,휘갈김,Skill,1,0,연계 비용 확보 후 드로우
+SCULPTING_STRIKE,조각 타격,Attack,1,0,기본 정책 및 공통 규칙
+SEANCE,강령회,Skill,1,0,기본 정책 및 공통 규칙
+SECOND_WIND,기사회생,Skill,1,0,기본 정책 및 공통 규칙
+SECRET_TECHNIQUE,비밀 기술,Skill,0,0,기본 정책 및 공통 규칙
+SECRET_WEAPON,비밀 병기,Skill,0,0,기본 정책 및 공통 규칙
+SEEKER_STRIKE,탐색 타격,Attack,1,0,기본 정책 및 공통 규칙
+SEEKING_EDGE,날 세우기,Power,1,0,군주의 칼날 전
+SENTRY_MODE,경계 태세,Power,2,0,안전한 턴 · 매 턴 카드 생성
+SERPENT_FORM,구렁이의 형상,Power,3,0,카드 사용 전 / 안전한 턴 · 카드마다 추가 피해
+SETUP_STRIKE,사전 타격,Attack,1,0,공격 전
+SEVEN_STARS,일곱 개의 별,Attack,2,7,기본 정책 및 공통 규칙
+SEVERANCE,분리,Attack,2,0,기본 정책 및 공통 규칙
+SHADOWMELD,그림자 은신,Skill,1,0,방어 전
+SHADOW_SHIELD,그림자 방패,Skill,2,0,기본 정책 및 공통 규칙
+SHADOW_STEP,그림자 걸음,Skill,1,0,기본 정책 및 공통 규칙
+SHAME,수치,Curse,—,0,기본 정책 및 공통 규칙
+SHARED_FATE,운명 공유,Skill,0,0,기본 정책 및 공통 규칙
+SHATTER,산산조각,Attack,1,0,기본 정책 및 공통 규칙
+SHINING_STRIKE,빛나는 타격,Attack,1,0,기본 정책 및 공통 규칙
+SHIV,단도,Attack,0,0,기본 정책 및 공통 규칙
+SHOCKWAVE,충격파,Skill,2,0,대상 방어·취약
+SHROUD,수의,Power,1,0,종말 전
+SHRUG_IT_OFF,흘려보내기,Skill,1,0,연계 비용 확보 후 드로우
+SIC_EM,덮쳐!,Attack,1,0,기본 정책 및 공통 규칙
+SIDESTEP,회피,Skill,0,0,기본 정책 및 공통 규칙
+SIGNAL_BOOST,신호 증폭,Skill,1,0,파워 전
+SKEWER,꼬챙이,Attack,X,0,기본 정책 및 공통 규칙
+SKIM,걷어내기,Skill,1,0,연계 비용 확보 후 드로우
+SLEIGHT_OF_FLESH,살점 재주,Power,2,0,해로운 효과 전
+SLICE,칼질,Attack,0,0,기본 정책 및 공통 규칙
+SLIMED,점액투성이,Status,1,0,기본 정책 및 공통 규칙
+SLOTH,나태,Status,—,0,기본 정책 및 공통 규칙
+SMOKESTACK,배기 장치,Power,1,0,기본 정책 및 공통 규칙
+SNAKEBITE,뱀 물기,Skill,2,0,기본 정책 및 공통 규칙
+SNAP,넘기기,Attack,1,0,기본 정책 및 공통 규칙
+SNEAKY,비열함,Power,2,0,기본 정책 및 공통 규칙
+SOLAR_STRIKE,태양의 타격,Attack,1,0,기본 정책 및 공통 규칙
+SOOT,그을음,Status,—,0,기본 정책 및 공통 규칙
+SOUL,영혼,Skill,0,0,연계 비용 확보 후 드로우
+SOULBOUND,영혼 결속,Power,1,0,기본 정책 및 공통 규칙
+SOUL_STORM,영혼 폭풍,Attack,1,0,기본 정책 및 공통 규칙
+SOVEREIGN_BLADE,군주의 칼날,Attack,2,0,기본 정책 및 공통 규칙
+SOW,파종,Attack,1,0,기본 정책 및 공통 규칙
+SPECTRUM_SHIFT,스펙트럼 이동,Power,2,0,안전한 턴 · 매 턴 무색 카드 생성
+SPEEDSTER,스피드스터,Power,2,0,드로우 전 / 안전한 턴 · 드로우마다 광역 피해
+SPINNER,스피너,Power,1,0,기본 정책 및 공통 규칙
+SPIRIT_OF_ASH,잿빛 혼령,Power,1,0,휘발성 전
+SPITE,악의,Attack,0,0,기본 정책 및 공통 규칙
+SPLASH,착수,Skill,1,0,기본 정책 및 공통 규칙
+SPOILS_MAP,보물 지도,Quest,—,0,기본 정책 및 공통 규칙
+SPOILS_OF_BATTLE,전투의 성과,Skill,1,0,연계 비용 확보 후 드로우
+SPORE_MIND,포자 잠식,Curse,1,0,기본 정책 및 공통 규칙
+SPUR,격려,Skill,1,0,기본 정책 및 공통 규칙
+SQUASH,짓누르기,Attack,1,0,대상 방어·취약
+SQUEEZE,쥐어짜기,Attack,3,0,기본 정책 및 공통 규칙
+STACK,스택,Skill,1,0,기본 정책 및 공통 규칙
+STAMPEDE,쇄도,Power,2,0,기본 정책 및 공통 규칙
+STARDUST,우주 먼지,Attack,0,0,기본 정책 및 공통 규칙
+STOKE,화력 증폭,Skill,1,0,기본 정책 및 공통 규칙
+STOMP,짓밟기,Attack,3,0,기본 정책 및 공통 규칙
+STONE_ARMOR,돌 갑옷,Power,1,0,기본 정책 및 공통 규칙
+STORM,폭풍,Power,1,0,파워 전
+STORM_OF_STEEL,강철의 폭풍,Skill,1,0,기본 정책 및 공통 규칙
+STRANGLE,목 조르기,Attack,1,0,카드 사용 전
+STRATAGEM,책략,Power,1,0,기본 정책 및 공통 규칙
+STRIKE_DEFECT,타격,Attack,1,0,기본 정책 및 공통 규칙
+STRIKE_IRONCLAD,타격,Attack,1,0,기본 정책 및 공통 규칙
+STRIKE_NECROBINDER,타격,Attack,1,0,기본 정책 및 공통 규칙
+STRIKE_REGENT,타격,Attack,1,0,기본 정책 및 공통 규칙
+STRIKE_SILENT,타격,Attack,1,0,기본 정책 및 공통 규칙
+SUBROUTINE,서브루틴,Power,1,0,파워 전
+SUCKER_PUNCH,불의의 일격,Attack,1,0,기본 정책 및 공통 규칙
+SUMMON_FORTH,대령하라,Skill,1,0,기본 정책 및 공통 규칙
+SUNDER,찢기,Attack,3,0,기본 정책 및 공통 규칙
+SUPERCRITICAL,임계 초과,Skill,0,0,에너지 확보
+SUPERMASSIVE,초질량,Attack,1,0,기본 정책 및 공통 규칙
+SUPPRESS,진압,Attack,0,0,기본 정책 및 공통 규칙
+SURVIVOR,생존자,Skill,1,0,기본 정책 및 공통 규칙
+SWEEPING_BEAM,광선 휩쓸기,Attack,1,0,연계 비용 확보 후 드로우
+SWEEPING_GAZE,훑어보기,Attack,0,0,기본 정책 및 공통 규칙
+SWORD_BOOMERANG,부메랑 칼날,Attack,1,0,기본 정책 및 공통 규칙
+SWORD_SAGE,검성,Power,2,0,군주의 칼날 전
+SYNCHRONIZE,동기화,Skill,1,0,기본 정책 및 공통 규칙
+SYNTHESIS,합성,Attack,2,0,파워 전
+TACTICIAN,전략가,Skill,3,0,기본 정책 및 공통 규칙
+TAG_TEAM,태그 팀,Attack,2,0,기본 정책 및 공통 규칙
+TANK,탱커,Power,1,0,기본 정책 및 공통 규칙
+TAUNT,도발,Skill,1,0,대상 방어·취약
+TEAR_ASUNDER,갈가리 찢기,Attack,2,0,기본 정책 및 공통 규칙
+TEMPEST,뇌우,Skill,X,0,기본 정책 및 공통 규칙
+TERRAFORMING,테라포밍,Skill,1,0,기본 정책 및 공통 규칙
+TESLA_COIL,테슬라 코일,Attack,0,0,기본 정책 및 공통 규칙
+THE_BALL,공,Attack,1,0,기본 정책 및 공통 규칙
+THE_BOMB,폭탄,Skill,2,0,기본 정책 및 공통 규칙
+THE_GAMBIT,포석,Skill,0,0,기본 정책 및 공통 규칙
+THE_HUNT,사냥,Attack,1,0,기본 정책 및 공통 규칙
+THE_SCYTHE,사신의 낫,Attack,2,0,기본 정책 및 공통 규칙
+THE_SEALED_THRONE,봉인된 왕좌,Power,1,3,카드 사용 전
+THE_SMITH,위대한 재련,Skill,1,4,기본 정책 및 공통 규칙
+THINKING_AHEAD,미래 예지,Skill,0,0,기본 정책 및 공통 규칙
+THRASH,난타,Attack,1,0,기본 정책 및 공통 규칙
+THRUMMING_HATCHET,고동치는 도끼,Attack,1,0,기본 정책 및 공통 규칙
+THUNDER,벼락,Power,1,0,기본 정책 및 공통 규칙
+THUNDERCLAP,천둥,Attack,1,0,대상 방어·취약
+TIMES_UP,때가 되었다,Attack,2,0,기본 정책 및 공통 규칙
+TOOLS_OF_THE_TRADE,작업 도구,Power,1,0,기본 정책 및 공통 규칙
+TORIC_TOUGHNESS,고리형 강인함,Skill,2,0,기본 정책 및 공통 규칙
+TOXIC,유독성,Status,1,0,기본 정책 및 공통 규칙
+TRACKING,추적,Power,2,0,기본 정책 및 공통 규칙
+TRANSFIGURE,변형,Skill,1,0,기본 정책 및 공통 규칙
+TRASH_TO_TREASURE,고철을 보물로,Power,1,0,기본 정책 및 공통 규칙
+TREMBLE,떨림,Skill,1,0,대상 방어·취약
+TRUE_GRIT,진정한 끈기,Skill,1,0,기본 정책 및 공통 규칙
+TURBO,터보,Skill,0,0,기본 정책 및 공통 규칙
+TUTOR,가르침,Skill,1,0,기본 정책 및 공통 규칙
+TWIN_STRIKE,이중 타격,Attack,1,0,기본 정책 및 공통 규칙
+TYRANNY,독재,Power,1,0,기본 정책 및 공통 규칙
+ULTIMATE_DEFEND,궁극의 수비,Skill,1,0,기본 정책 및 공통 규칙
+ULTIMATE_STRIKE,궁극의 타격,Attack,1,0,기본 정책 및 공통 규칙
+UNDEATH,불사,Skill,0,0,기본 정책 및 공통 규칙
+UNDERWORLD,지하세계,Skill,2,0,기본 정책 및 공통 규칙
+UNLEASH,풀어놓기,Attack,1,0,기본 정책 및 공통 규칙
+UNMOVABLE,요지부동,Power,2,0,안전한 턴 · 매 턴 첫 카드 방어 2배
+UNRELENTING,무자비,Attack,2,0,공격 전
+UNTOUCHABLE,범접 불가,Skill,2,0,기본 정책 및 공통 규칙
+UPPERCUT,어퍼컷,Attack,2,0,대상 방어·취약
+UPROAR,난동,Attack,2,0,기본 정책 및 공통 규칙
+UP_MY_SLEEVE,비책,Skill,2,0,기본 정책 및 공통 규칙
+VEILPIERCER,장막 관통자,Attack,1,0,휘발성 전
+VENERATE,추앙,Skill,1,0,기본 정책 및 공통 규칙
+VICIOUS,포악함,Power,1,0,해로운 효과 전
+VOID,공허,Status,—,0,기본 정책 및 공통 규칙
+VOID_FORM,공허의 형상,Power,3,0,기본 정책 및 공통 규칙
+VOLLEY,난사,Attack,X,0,기본 정책 및 공통 규칙
+VOLTAIC,동전기,Skill,3,0,기본 정책 및 공통 규칙
+WASTE_AWAY,쇠퇴,Status,—,0,기본 정책 및 공통 규칙
+WELL_LAID_PLANS,괜찮은 전략,Power,2,0,안전한 턴 · 턴 종료 시 손패 유지
+WHIRLWIND,소용돌이,Attack,X,0,기본 정책 및 공통 규칙
+WHISTLE,호각 불기,Attack,2,0,기본 정책 및 공통 규칙
+WHITE_NOISE,백색 소음,Skill,1,0,기본 정책 및 공통 규칙
+WISH,염원,Skill,0,0,기본 정책 및 공통 규칙
+WISP,위습,Skill,0,0,에너지 확보
+WITHER,시듦,Status,—,0,기본 정책 및 공통 규칙
+WOUND,부상,Status,—,0,기본 정책 및 공통 규칙
+WRAITH_FORM,유령의 형상,Power,3,0,기본 정책 및 공통 규칙
+WRITHE,몸부림,Curse,—,0,기본 정책 및 공통 규칙
+WROUGHT_IN_WAR,전장의 생존자,Attack,1,0,기본 정책 및 공통 규칙
+ZAP,파지직,Skill,1,0,기본 정책 및 공통 규칙

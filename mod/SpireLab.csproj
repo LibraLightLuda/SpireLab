@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 <PropertyGroup><TargetFramework>net9.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><AllowUnsafeBlocks>true</AllowUnsafeBlocks><Host>../vendor/alpha/game-v0.111.0/engine/Sts2Headless</Host></PropertyGroup>
-<ItemGroup><Compile Include="$(Host)/**/*.cs" Exclude="$(Host)/obj/**;$(Host)/bin/**;$(Host)/Program.cs;$(Host)/Engine/RunSession.cs"/>
+<ItemGroup><Compile Include="$(Host)/**/*.cs" Exclude="$(Host)/obj/**;$(Host)/bin/**;$(Host)/Program.cs;$(Host)/Engine/RunSession.cs;$(Host)/Engine/Observation.cs;$(Host)/Engine/Obs/Creatures.cs;$(Host)/Engine/Obs/Events.cs;$(Host)/Engine/Obs/Candidates.cs"/>
+<Compile Include="obj/LocalView/Observation.cs;obj/LocalView/Creatures.cs;obj/LocalView/Events.cs;obj/LocalView/Candidates.cs"/>
 <Reference Include="sts2"><HintPath>$(Sts2GameDir)/sts2.dll</HintPath><Private>false</Private></Reference>
 <Reference Include="0Harmony"><HintPath>$(Sts2GameDir)/0Harmony.dll</HintPath><Private>false</Private></Reference>
 <Reference Include="GodotSharp"><HintPath>$(Sts2GameDir)/GodotSharp.dll</HintPath><Private>false</Private></Reference>

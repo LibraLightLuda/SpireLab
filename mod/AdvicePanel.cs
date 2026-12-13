@@ -26,6 +26,7 @@ internal sealed class AdvicePanel
     private readonly List<string> plays = new();
     private readonly List<string> tips = new();
     private string stage = "";
+    private string party = "";
     private const float Width = 464, CompactWidth = 166, HeaderHeight = 44;
     private readonly Control canvas;
     private readonly Control header = new()
@@ -146,6 +147,7 @@ internal sealed class AdvicePanel
         tips.Clear();
         if (!advice.TryGetProperty("panel", out var panel)) return;
         stage = Text(panel, "stage");
+        party = panel.TryGetProperty("party", out var seat) ? seat.GetString() ?? "" : "";
         if (panel.TryGetProperty("tips", out var lines))
             foreach (var line in lines.EnumerateArray().Take(2))
                 tips.Add(line.GetString() ?? "");
@@ -154,7 +156,9 @@ internal sealed class AdvicePanel
             var spans = item.TryGetProperty("spans", out var parts)
                 ? parts.EnumerateArray().Select(p => (Text(p,"text"), Color.FromString(Text(p,"color"), Gray))).ToArray()
                 : Array.Empty<(string, Color)>();
-            rows.Add(new Row(Text(item, "name"), Text(item, "probability"), Text(item, "hint"), spans));
+            var hint = Text(item, "hint");
+            if (stage == "이벤트") hint = WrapEvent(hint);
+            rows.Add(new Row(Text(item, "name"), Text(item, "probability"), hint, spans));
         }
 
         var steps = panel.GetProperty("plays");
@@ -176,7 +180,7 @@ internal sealed class AdvicePanel
         panelHeight = HeaderHeight;
         if (!folded && notice == null)
         {
-            panelHeight += 16 + rows.Sum(row => row.Hint.Length == 0 ? 36 : 58);
+            panelHeight += 16 + rows.Sum(RowHeight);
             panelHeight += 30 * tips.Count;
             if (plays.Count > 0) panelHeight += 39 + 30 * plays.Count;
         }
@@ -204,7 +208,7 @@ internal sealed class AdvicePanel
                 Label(canvas, folded ? "SpireLab" : notice!, 34, 29, 18, Mint, width - 80);
                 return;
             }
-            Label(canvas, stage + "  ·  추천 행동", 32, 29, 18, Mint, 153);
+            Label(canvas, stage + "  ·  " + (party.Length == 0 ? "추천 행동" : party), 32, 29, 18, Mint, 153);
             string save = storage switch
             {
                 "normal" => "일반 세이브 · 원본",
@@ -223,12 +227,21 @@ internal sealed class AdvicePanel
             {
                 Row row = rows[i];
                 Color color = i == 0 ? Mint : White;
-                int h = row.Hint.Length == 0 ? 36 : 58;
+                int h = RowHeight(row);
                 if (i == 0) canvas.DrawRect(new Rect2(8, top, width - 16, h), new Color("23463f"));
                 Label(canvas, (i + 1).ToString(), 18, top + 24, 18, color, 23);
                 Label(canvas, row.Name, 44, top + 24, 19, color, 327);
                 Label(canvas, row.Probability, 373, top + 24, 18, Probability, 72, HorizontalAlignment.Right);
-                if (row.Hint.Length > 0)
+                if (row.Hint.Contains('\n'))
+                {
+                    float y = top + 47;
+                    foreach (string line in row.Hint.Split('\n'))
+                    {
+                        Label(canvas, line, 44, y, 16, Gray, 401);
+                        y += 22;
+                    }
+                }
+                else if (row.Hint.Length > 0)
                     DrawHint(row, top + 47);
                 top += h;
             }
@@ -249,6 +262,24 @@ internal sealed class AdvicePanel
             // Subsequent card outlines use the original canvas transform.
             canvas.DrawSetTransform(Vector2.Zero, 0, Vector2.One);
         }
+    }
+
+    private static int RowHeight(Row row) => row.Hint.Length == 0 ? 36 : 58 + 22 * row.Hint.Count(c => c == '\n');
+
+    private string WrapEvent(string hint)
+    {
+        var lines = new List<string>();
+        while (lines.Count < 2 && font.GetStringSize(hint, fontSize: 16).X > 401)
+        {
+            int end = 1;
+            while (end < hint.Length && font.GetStringSize(hint[..(end + 1)], fontSize: 16).X <= 401) end++;
+            int space = hint.LastIndexOf(' ', end - 1);
+            if (space > end / 2) end = space;
+            lines.Add(hint[..end]);
+            hint = hint[end..].TrimStart();
+        }
+        lines.Add(hint);
+        return string.Join("\n", lines);
     }
 
     private void DrawHint(Row row, float baseline)
