@@ -149,7 +149,7 @@ internal sealed class AdvicePanel
         if (panel.TryGetProperty("tips", out var lines))
             foreach (var line in lines.EnumerateArray().Take(2))
                 tips.Add(line.GetString() ?? "");
-        foreach (var item in panel.GetProperty("rows").EnumerateArray().Take(5))
+        foreach (var item in panel.GetProperty("rows").EnumerateArray().Take(stage == "지도" ? 7 : 5))
         {
             var spans = item.TryGetProperty("spans", out var parts)
                 ? parts.EnumerateArray().Select(p => (Text(p,"text"), Color.FromString(Text(p,"color"), Gray))).ToArray()
@@ -212,7 +212,7 @@ internal sealed class AdvicePanel
                 _ => ""
             };
             Label(canvas, save, 192, 28, 15, Gray, 138);
-            Label(canvas, "선택 확률", 330, 28, 15, Gray, 82, HorizontalAlignment.Right);
+            Label(canvas, "추천 비중", 330, 28, 15, Gray, 82, HorizontalAlignment.Right);
             float top = HeaderHeight;
             foreach (var tip in tips)
             {

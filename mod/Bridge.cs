@@ -31,7 +31,7 @@ public static class SpireLabBridge {
  static byte[]? last;
  static long seq;
  static string? error;
- static Control? hud;
+ static Control? hud,marks;
  static AdvicePanel? panel;
  static AnalysisHost? analyzer;
  static bool hidden, f8Down;
@@ -45,6 +45,9 @@ public static class SpireLabBridge {
  static void Attach(){
   var layer=new CanvasLayer{Layer=108,Name="SpireLabAdvice"};
   ((SceneTree)Engine.GetMainLoop()).Root.AddChild(layer);
+  marks=new Control{MouseFilter=Control.MouseFilterEnum.Ignore};
+  layer.AddChild(marks);
+  marks.Draw+=DrawMarks;
   hud=new Control{MouseFilter=Control.MouseFilterEnum.Ignore};
   layer.AddChild(hud);hud.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
   panel=new AdvicePanel(hud,dir);
@@ -55,23 +58,24 @@ public static class SpireLabBridge {
   foreach(var c in root.GetChildren())foreach(var x in Find<T>(c))yield return x;
  }
  static Control? CardBox(CardModel card){
-  var hand=NPlayerHand.Instance;
-  if(hand!=null){
-   var hit=hand.ActiveHolders.FirstOrDefault(h=>GodotObject.IsInstanceValid(h)&&h.CardNode?.Model==card)?.Hitbox;
-   if(hit!=null)return hit;
-  }
+  NCardHolder? holder=null;
   if(NOverlayStack.Instance?.Peek() is Node top)
-   return Find<NCardHolder>(top).FirstOrDefault(h=>h.CardModel==card&&h.IsVisibleInTree())?.Hitbox;
-  return null;
+   holder=Find<NCardHolder>(top).FirstOrDefault(h=>h.CardModel==card&&h.IsVisibleInTree());
+  holder??=NPlayerHand.Instance?.ActiveHolders.FirstOrDefault(h=>GodotObject.IsInstanceValid(h)&&h.CardNode?.Model==card);
+  if(holder?.CardNode?.Body is { } body && body.Size.X>5 && body.Size.Y>5)return body;
+  return holder?.Hitbox;
  }
  static void Outline(Control? c,string label,Color color){
-  if(c==null||hud==null||!GodotObject.IsInstanceValid(c)||!c.IsVisibleInTree())return;
-  var rect=(hud.GetGlobalTransformWithCanvas().AffineInverse()*c.GetGlobalTransformWithCanvas())*new Rect2(Vector2.Zero,c.Size);
-  if(rect.Size.X<5||rect.Size.Y<5)return;
-  hud.DrawRect(rect.Grow(4),color,false,4,true);
-  var origin=rect.Position+new Vector2(15,14);
-  hud.DrawCircle(origin,17,color);
-  hud.DrawString(ThemeDB.FallbackFont,origin+new Vector2(-8,8),label,HorizontalAlignment.Left,-1,22,Colors.Black);
+  if(c==null||marks==null||!GodotObject.IsInstanceValid(c)||!c.IsVisibleInTree())return;
+  var transform=marks.GetGlobalTransformWithCanvas().AffineInverse()*c.GetGlobalTransformWithCanvas();
+  var x=transform.X*c.Size.X;
+  var y=transform.Y*c.Size.Y;
+  if(x.Length()<5||y.Length()<5)return;
+  var left=transform.Origin;
+  marks.DrawPolyline(new[]{left,left+x,left+x+y,left+y,left},color,4,true);
+  var origin=left+x.Normalized()*17+y.Normalized()*17;
+  marks.DrawCircle(origin,17,color);
+  marks.DrawString(ThemeDB.FallbackFont,origin+new Vector2(-8,8),label,HorizontalAlignment.Left,-1,22,Colors.Black);
  }
  static void Draw(){
   try{
@@ -79,6 +83,11 @@ public static class SpireLabBridge {
    if(notice!=null){panel?.Draw(SaveRouting.Storage,notice);return;}
    if(shown==null||expires<DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()){panel?.Hide();return;}
    panel?.Draw(SaveRouting.Storage);
+  }catch(Exception ex){error=ex.Message;}
+ }
+ static void DrawMarks(){
+  try{
+   if(hidden||shown==null||notice!=null||expires<DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())return;
    if(mapChoice>=0 && mapChoice<shown.Choices.Count && shown.Choices[mapChoice].A is MapPoint destination
       && NMapScreen.Instance is { IsOpen:true } map
       && Field(map,"_mapPointDictionary") is Dictionary<MapCoord,NMapPoint> nodes
@@ -221,8 +230,20 @@ public static class SpireLabBridge {
    if(Field(ui,"_confirmButton") is {} ok&&Field(ok,"IsEnabled") is true)d.Add(ActionKind.ConfirmSelection,"선택 확정",NoInput);
    return d;
   }
+  if(NMapScreen.Instance is {IsOpen:true} map){
+   if(!map.IsTravelEnabled)return null;
+   if(Field(map,"_mapPointDictionary") is Dictionary<MapCoord,NMapPoint> nodes){
+    var d=new Decision(DecisionKind.Map);
+    foreach(var node in nodes.Values.Where(n=>n.State==MapPointState.Travelable).OrderBy(n=>n.Point.coord.col))
+     d.Add(ActionKind.MapMove,node.Point.PointType.ToString(),NoInput,node.Point);
+    if(d.Choices.Count>0){
+     RunSession.AddPotionActions(d);
+     return d;
+    }
+   }
+   return view.MapDecision();
+  }
   if(top!=null)return null;
-  if(NMapScreen.Instance is {IsOpen:true} map)return map.IsTravelEnabled?view.MapDecision():null;
   var rm=RunManager.Instance;
   if(CombatManager.Instance.IsInProgress){
     if(rm.ActionExecutor.IsRunning)return null;
@@ -249,6 +270,8 @@ public static class SpireLabBridge {
    shown=null;notice=null;hud?.QueueRedraw();
   }
   f8Down=pressed;
+  // Hand animations run independently of the slower observation refresh.
+  if(shown!=null||Time.GetTicksMsec()>=next)marks?.QueueRedraw();
   if(Time.GetTicksMsec()<next)return;
   next=Time.GetTicksMsec()+350;
   try{

@@ -6,7 +6,7 @@ v0.4.0에서는 재련 전후 수치, 이번 턴에 전투를 끝낼 수 있는 
 
 ## Windows 설치
 
-**SpireLab-OneClick-0.4.1.exe**를 실행하면 Steam 경로를 찾고 자동으로 설치합니다. Steam Windows x64 버전 **v0.111.1 (cc1f9462)**과 인터넷 연결이 필요합니다. 설치 과정에서 공개 모델과 PyTorch를 내려받습니다. 설치 파일은 코드 서명 없이 배포합니다. [GitHub에서 설치 파일 받기](https://github.com/LibraLightLuda/SpireLab/releases/latest)
+**SpireLab-OneClick-0.4.3.exe**를 실행하면 Steam 경로를 찾고 자동으로 설치합니다. Steam Windows x64 버전 **v0.111.1 (cc1f9462)**과 인터넷 연결이 필요합니다. 설치 과정에서 공개 모델과 PyTorch를 내려받습니다. 설치 파일은 코드 서명 없이 배포합니다. [GitHub에서 설치 파일 받기](https://github.com/LibraLightLuda/SpireLab/releases/latest)
 
 설치 완료 화면과 SpireLab Studio의 **가이드** 메뉴에서 오버레이 사용법과 모델 학습 가이드를 열 수 있습니다. 두 문서는 설치 폴더의 `guides`에 포함되며 인터넷 연결 없이 읽을 수 있습니다.
 

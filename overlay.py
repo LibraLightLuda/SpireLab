@@ -50,6 +50,9 @@ def hint_spans(hint):
  if spans and start<len(hint):spans.append(dict(text=hint[start:],color='#b1c4d5'))
  return spans
 
+def percent(prob):
+ return '—' if prob is None else f'{prob:.1%}'
+
 def analyze(m,frame,feedback=None):
  o=C.parse(frame)
  t=time.perf_counter()
@@ -57,41 +60,50 @@ def analyze(m,frame,feedback=None):
  elapsed=(time.perf_counter()-t)*1000
  probabilities=p[0,:o.num_actions]
  finish=strategy.finishing_line(o,probabilities)
- first=finish[0] if finish else ids[0]
+ adjusted=False
+ if not finish:probabilities,adjusted=strategy.guard_priority(o,probabilities)
+ first=finish[0] if finish else (int(probabilities.argmax()) if adjusted else ids[0])
+ combo=[]
+ if not finish:
+  probabilities,combo,reason=strategy.combo_priority(o,probabilities,first)
+  if combo:first=combo[0]
  free_slot=strategy.potion_to_free_slot(o)
  if free_slot is not None and o.cand_ints[first,0] in (3,4,11):first=free_slot
- priority=[first]+[int(i) for i in probabilities.argsort()[::-1] if i!=first]
  branches=strategy.map_branches(o)
+ routes=strategy.route_advice(o,probabilities,branches,
+    lambda j:VOC[o.tok_ints[j,1]].split(':')[-1],lambda j:token_name(o,j)) if branches else None
+ if routes:first=routes[0]
+ priority=[first]+[int(i) for i in probabilities.argsort()[::-1] if i!=first]
  route=next((i for i in priority if i in branches),-1)
  forge=any(strategy.upgrade_hint(o,i) for i in priority)
  stage='재련' if forge else kinds[int(o.decision)]
  tips=[]
  if finish:
   tips.append(f'이번 턴 마무리 예상 · {len(finish)}장  /  '+desc(o,first))
+ if combo:
+  pair=' → '.join(token_name(o,o.cand_ints[i,1]) for i in combo)
+  tips.append(f'{pair} · {reason}')
  if forge:tips.append('강화 추천 · '+desc(o,first))
- if route>=0:tips.append('추천 경로  →  '+desc(o,route))
+ if routes:tips.extend(routes[1])
+ elif route>=0:tips.append('추천 경로  →  '+desc(o,route))
+ if adjusted and not combo:tips.append('예상 손실 0 HP · 추가 방어 우선순위 낮춤')
  potion=strategy.potion_advice(o,probabilities,first,finish,lambda j:token_name(o,j),lambda i:desc(o,i))
  if potion:tips.append(potion)
- ranked=[]
- for i in priority:
+ ranked=routes[2] if routes else []
+ for i in ([] if routes else priority):
   f=o.cand_feats[i]
   detail=''
   if forge:
    detail=strategy.upgrade_hint(o,i)
-  elif i in branches:
-   source=int(o.cand_ints[i,1])
-   if source>=0:
-    node=o.tok_feats[source]
-    children={int(x)-1 for x in node[6:9] if x>0}
-    rooms=[token_name(o,j) for j,(kind,*_) in enumerate(o.tok_ints)
-           if kind==8 and o.tok_feats[j,0]==node[0]+1 and o.tok_feats[j,1] in children]
-    if rooms:detail='다음 갈림길 · '+' / '.join(rooms)
   elif o.decision==1 and o.cand_ints[i,0]==3:
    src=o.cand_ints[i,1]
    values=strategy.catalog().get(o.tok_ints[src,1],{}).get('vars',{})
    if f[8]>0:detail=f'방어 {f[8]:g}   턴 종료 시 손실 {f[10]:g} HP'
    elif 'Damage' in values:detail=f"기본 피해 {values['Damage']:g} · 적 효과에 따라 변동"
    else:detail='포션 사용 후 선택지 재평가'
+  elif combo and i==first:
+   cost=sum(int(o.tok_feats[o.cand_ints[j,1],0]) for j in combo)
+   detail=f'연계 비용 {cost}/{int(o.tok_feats[0,6])}   이 카드만 쓰면 손실 {f[10]:g} HP'
   elif o.decision==1:
    detail=f'직접 피해 {f[6]:g}   방어 {f[8]:g}   턴 종료 시 손실 {f[10]:g} HP'
    if f[7]>0:detail+='   · 처치 예상'
@@ -102,7 +114,7 @@ def analyze(m,frame,feedback=None):
     if card:detail=' · '.join(sorted(strategy.role(card)))
    elif kind==8 and desc(o,i)==LOC['SKIP']:
     detail=f'현재 덱 {int(o.tok_feats[0,12])}장 유지'
-  ranked.append((desc(o,i),float(p[0,i]),detail))
+  ranked.append((desc(o,i),float(probabilities[i]),detail))
  if o.in_combat:
   grouped={}
   for i,row in zip(priority,ranked):
@@ -117,17 +129,17 @@ def analyze(m,frame,feedback=None):
  head=f'{o.act+1}막   {o.floor}층    HP {o.hp}/{o.max_hp}    '+(f'에너지 {g[6]:g}' if o.in_combat else f'{o.gold} G    덱 {deck}장')
  detail=f'상태 가치 {v[0]:+.2f}   ·   {elapsed:.0f} ms   ·   어휘 밖 {o.header[14]}'
  if tips:detail='\n'.join(tips)+'\n'+detail
- if o.in_combat:detail+='\n동일 행동 확률 합계 · '+('마무리 수 우선' if finish else '개별 행동 기준')
+ if o.in_combat:detail+='\n동일 행동 비중 합계 · '+('마무리 수 우선' if finish else '연계 순서 반영' if combo else '개별 행동 기준')
  if o.decision==3:
   skip=sum(float(p[0,i]) for i in range(o.num_actions) if o.cand_ints[i,0]==8)
   detail+=f'\n카드 외 선택 합계 {skip:.1%}   ·   현재 덱 {deck}장'
- order,threat=(finish,'') if finish else strategy.sequence(o,first)
+ order,threat=(finish or combo,'') if finish or combo else strategy.sequence(o,first)
  if feedback is not None:
   feedback.update(order=order,mapChoice=route,estimate=panel.estimate(o,v[0],feedback['sha']))
   feedback['panel']={
    'stage':stage,'tips':tips,
-   'rows':[{'name':name,'probability':f'{prob:.1%}','hint':hint,'spans':hint_spans(hint)}
-           for name,prob,hint in ranked[:5]],
+   'rows':[{'name':name,'probability':percent(prob),'hint':hint,'spans':hint_spans(hint)}
+           for name,prob,hint in ranked[:7 if routes else 5]],
    'plays':[desc(o,i) for i in order] if len(order)>1 else []
   }
  if len(order)>1:detail+='\n카드 예상 순서   '+'  →  '.join(desc(o,i).split('  →  ')[0] for i in order)
@@ -177,7 +189,7 @@ def worker(out,demo,stop=None,session=None):
     feedback['observedAt']=s['at']
     feedback['captureMs']=s.get('encodeMs')
     head,stage,rows,extra=result
-    feedback['display']=[char,path.name,[head,stage,rows[:5],extra],feedback['estimate']]
+    feedback['display']=[char,path.name,[head,stage,rows[:7 if stage=='지도' else 5],extra],feedback['estimate']]
     feedback.update(session=s.get('session',''),seq=s['seq'],expires=int(time.time()*1000)+1500)
     C.write(LIVE/'advice.json',feedback);refresh=time.time()+.65
     if (LIVE/'record-enabled').exists():
@@ -347,12 +359,12 @@ def main():
    else:
     char,name,(head,stage,rows,extra),estimate=msg
     title.config(text=head);foot.config(text=C.NAMES[char]+'  ·  '+name)
-    note.config(text=stage+'  ·  행동 확률     '+estimate)
+    note.config(text=stage+'  ·  추천 비중     '+estimate)
     detail.config(text=extra)
-    for j,(item,prob,hint) in enumerate(rows[:5]):
+    for j,(item,prob,hint) in enumerate(rows[:7 if stage=='지도' else 5]):
      row=tk.Frame(body,bg=bg);row.pack(fill='x',pady=1)
      color=mint if not j else white
-     tk.Label(row,text=f'{prob:.1%}',bg=bg,fg=PROBABILITY_INK,font=('Segoe UI',11,'bold'),padx=14).pack(side='right')
+     tk.Label(row,text=percent(prob),bg=bg,fg=PROBABILITY_INK,font=('Segoe UI',11,'bold'),padx=14).pack(side='right')
      label(row,f'{j+1}   {item}',color,12 if not j else 10,not j)
      if hint:
       line=tk.Frame(body,bg=bg)
